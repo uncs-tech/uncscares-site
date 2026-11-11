@@ -93,7 +93,8 @@ function buildReceiptHtml(p: {
   <!-- Header -->
   <tr>
     <td style="background:#14617f;padding:32px 40px;text-align:center;">
-      <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;letter-spacing:0.5px;">
+      <img src="https://uncscares.org/images/logo/uncs-25-years.png" alt="UNCS — Celebrating 25 Years" width="140" height="auto" style="display:block;margin:0 auto 16px;max-width:140px;" />
+      <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:0.5px;">
         UNCS Cares Foundation
       </h1>
       <p style="margin:8px 0 0;color:#d4a843;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:1px;">
@@ -158,7 +159,7 @@ function buildReceiptHtml(p: {
   <tr>
     <td style="background:#f9fafb;padding:24px 40px;border-top:1px solid #e5e5e5;text-align:center;">
       <p style="margin:0 0 4px;color:#999;font-size:12px;">
-        UNCS Cares Foundation &bull; 501(c)(3) Nonprofit
+        UNCS Cares Foundation &bull; 501(c)(3) Nonprofit &bull; Celebrating 25 Years
       </p>
       <p style="margin:0 0 4px;color:#999;font-size:12px;">
         1471 NE 26th St, 2nd Floor, Fort Lauderdale, FL 33305
