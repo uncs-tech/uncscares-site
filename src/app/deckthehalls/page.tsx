@@ -5,148 +5,114 @@
 const STRIPE_LINK = "https://donate.stripe.com/test_28EfZhdyK2Ie52i2ZhaEE00";
 
 export default function DeckTheHallsPage() {
-  const tiers = [
-    { amount: 50, cents: 5000, name: "FRIEND", desc: "Ornaments & lights for a common area", icon: "🎄" },
-    { amount: 150, cents: 15000, name: "SUPPORTER", desc: "Light-up pathway for a shelter entrance", icon: "✨" },
-    { amount: 500, cents: 50000, name: "CHAMPION", desc: "Full tree with ornaments, garland & lights", icon: "🌿" },
-    { amount: 2500, cents: 250000, name: "WONDERLAND SPONSOR", desc: "Transform an entire shelter top to bottom", icon: "❄️" },
-  ];
-
   const acceptedItems = [
-    "🎄 Trees", "🎁 Ornaments", "✨ Lights & Light Sets", "🌿 Garland & Wreaths",
-    "❄️ Snowflake Decor", "🏠 Home Decor", "⭐ Tree Toppers", "🧦 Stockings",
+    "Trees", "Ornaments", "Lights", "Garland & Wreaths",
+    "Snowflake Decor", "Tree Toppers", "Stockings", "Extension Cords",
   ];
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative bg-teal-900 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-900 via-teal-900/95 to-teal-700/80" />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
-          <p className="text-sm uppercase tracking-[0.2em] text-gold-400 font-semibold mb-4">
+      {/* Hero — Title + CTAs */}
+      <section className="bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+          <p className="text-sm uppercase tracking-[0.3em] text-gray-400 font-semibold mb-6">
             UNCS Cares Foundation &bull; Holiday 2026
           </p>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-tight">
+          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black text-[#09144a] leading-[0.95] mb-4">
             Deck the{" "}
-            <span className="text-gold-400">Shelters</span>
+            <span className="font-normal italic">Shelters</span>
           </h1>
-          <p className="mt-4 text-xl sm:text-2xl text-teal-100 font-light italic">
-            Transform Two Homeless Shelters into Winter Wonderlands
-          </p>
-          <p className="mt-2 text-sm text-teal-100/60 uppercase tracking-widest font-medium">
-            Benefiting Broward Partnership for the Homeless
-          </p>
-          <p className="mt-8 text-lg text-teal-100 max-w-2xl mx-auto leading-relaxed">
-            This holiday season, help us bring <strong className="text-white">warmth, wonder, and joy</strong> to
-            families and individuals at two Broward Partnership shelters. We&apos;re raising{" "}
-            <strong className="text-gold-400">$5,000 – $10,000</strong> to fill these spaces with
-            glowing walkway paths, lush garland, towering Christmas trees, and
-            shimmering snowflakes — creating a magical escape for those who need it most.
+          <p className="text-lg sm:text-xl text-gray-500 font-semibold tracking-wide">
+            Help Us Transform Two Homeless Shelters This Holiday Season
           </p>
         </div>
       </section>
 
-      {/* Giving Tiers */}
-      <section className="bg-warm-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl sm:text-4xl font-bold text-teal-900">
-              Choose Your Impact
-            </h2>
-            <p className="mt-3 text-gray-600 max-w-xl mx-auto text-lg">
-              Every dollar goes directly to decorating the shelters.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {tiers.map((tier) => (
-              <a
-                key={tier.cents}
-                href={`${STRIPE_LINK}?amount=${tier.cents}`}
-                className={`bg-white rounded-xl p-6 text-center border-2 transition-all block ${
-                  tier.name === "WONDERLAND SPONSOR"
-                    ? "border-gold-500 shadow-md hover:shadow-lg"
-                    : "border-gray-100 hover:border-teal-400 hover:shadow-md"
-                }`}
-              >
-                <span className="text-3xl block mb-2">{tier.icon}</span>
-                <p className="text-3xl font-bold text-teal-700">
-                  ${tier.amount.toLocaleString()}
-                </p>
-                <p className="text-xs font-bold tracking-widest uppercase text-gold-500 mt-1">
-                  {tier.name}
-                </p>
-                <p className="text-sm text-gray-500 mt-2">{tier.desc}</p>
-              </a>
-            ))}
-          </div>
-
-          {/* Custom amount — base Stripe link, no preset amount */}
-          <div className="mt-6 text-center">
+      {/* CTA Hero — Two big buttons side by side */}
+      <section className="bg-gray-50">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+            {/* Donate */}
             <a
               href={STRIPE_LINK}
-              className="inline-flex items-center px-8 py-4 bg-gold-500 text-white text-lg font-bold rounded-lg hover:bg-gold-400 transition-colors shadow-lg"
+              className="flex flex-col items-center group"
             >
-              Donate Any Amount
+              <div className="w-40 h-40 sm:w-48 sm:h-48 bg-[#09144a] rounded-2xl flex items-center justify-center text-white text-6xl sm:text-7xl font-black group-hover:bg-[#1c3894] transition-colors shadow-lg">
+                $
+              </div>
+              <p className="mt-4 text-lg sm:text-xl font-black uppercase tracking-wider text-[#09144a]">
+                Donate Now
+              </p>
+              <p className="text-sm text-gray-400 font-semibold mt-1">
+                uncscares.org/decktheshelters
+              </p>
+            </a>
+
+            {/* Divider */}
+            <div className="flex sm:flex-col items-center gap-3 text-gray-300">
+              <div className="w-12 h-px sm:w-px sm:h-16 bg-gray-300" />
+              <span className="text-sm font-semibold tracking-widest uppercase">or</span>
+              <div className="w-12 h-px sm:w-px sm:h-16 bg-gray-300" />
+            </div>
+
+            {/* Wish List */}
+            <a
+              href="/wishlist"
+              className="flex flex-col items-center group"
+            >
+              <div className="w-40 h-40 sm:w-48 sm:h-48 bg-white border-2 border-[#09144a] rounded-2xl flex items-center justify-center text-[#09144a] text-5xl sm:text-6xl group-hover:bg-gray-50 transition-colors shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-16 h-16 sm:w-20 sm:h-20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                </svg>
+              </div>
+              <p className="mt-4 text-lg sm:text-xl font-black uppercase tracking-wider text-[#09144a]">
+                Shop Wish List
+              </p>
+              <p className="text-sm text-gray-400 font-semibold mt-1">
+                uncscares.org/wishlist
+              </p>
             </a>
           </div>
         </div>
       </section>
 
-      {/* Amazon Wish List */}
+      {/* Mission — one short paragraph */}
       <section className="bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <div className="grid sm:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-teal-900 mb-4">
-                Shop Our Wish List
-              </h2>
-              <p className="text-gray-600 leading-relaxed text-lg mb-6">
-                Prefer to send supplies directly? Browse our Amazon Wish List
-                and ship trees, lights, ornaments, and decorations straight to
-                the shelters.
-              </p>
-              <a
-                href="/wishlist"
-                className="inline-flex items-center px-8 py-4 bg-teal-900 text-white text-lg font-bold rounded-lg hover:bg-teal-700 transition-colors shadow-lg"
-              >
-                View Amazon Wish List →
-              </a>
-            </div>
-            <div className="bg-teal-50 rounded-2xl p-8 text-center">
-              <p className="text-5xl font-bold text-teal-700">2</p>
-              <p className="mt-2 text-lg font-medium text-teal-900">
-                Shelters to Transform
-              </p>
-              <p className="mt-4 text-sm text-gray-500">
-                Light-up walkways, Christmas trees, hanging garland,
-                snowflakes, ornaments — everything needed to create
-                a winter wonderland for families in need.
-              </p>
-            </div>
-          </div>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16 text-center">
+          <p className="text-xl sm:text-2xl text-gray-500 leading-relaxed">
+            We&apos;re raising <strong className="text-[#09144a]">$10,000</strong> to fill two
+            Broward Partnership shelters with{" "}
+            <strong className="text-[#09144a]">Christmas trees, lights, garland, and decorations</strong>
+            {" "}&mdash; because no one spending the holidays in a shelter should feel forgotten.
+          </p>
+        </div>
+      </section>
+
+      {/* Deadline */}
+      <section className="bg-gray-50">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-12 text-center">
+          <p className="text-xs uppercase tracking-[0.4em] text-gray-400 font-semibold mb-2">
+            Deadline
+          </p>
+          <p className="text-4xl sm:text-5xl font-bold text-[#09144a]">
+            November 14, 2026
+          </p>
         </div>
       </section>
 
       {/* Drop Off */}
-      <section className="bg-warm-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-teal-900">
-              Got Decor? <span className="text-gold-500">Drop It Off!</span>
-            </h2>
-            <p className="mt-3 text-gray-600 text-lg max-w-2xl mx-auto">
-              Donating gently used holiday items? Label them <strong>&ldquo;Deck the Shelters&rdquo;</strong> and
-              bring them to either location.
-            </p>
-          </div>
+      <section className="bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <h2 className="text-3xl sm:text-4xl font-bold text-[#09144a] text-center mb-6">
+            Drop Off Decorations
+          </h2>
 
           {/* Accepted items */}
           <div className="flex flex-wrap justify-center gap-3 mb-10">
             {acceptedItems.map((item) => (
               <span
                 key={item}
-                className="bg-white border border-gray-200 rounded-full px-5 py-2 text-sm font-medium text-gray-700 shadow-sm"
+                className="border border-gray-300 rounded-full px-5 py-2 text-sm font-semibold text-gray-700"
               >
                 {item}
               </span>
@@ -154,74 +120,53 @@ export default function DeckTheHallsPage() {
           </div>
 
           {/* Locations */}
-          <div className="grid sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
-            <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm text-center">
-              <p className="font-bold text-teal-900 text-lg">UNCS</p>
-              <p className="text-gray-600 mt-1">
+          <div className="grid sm:grid-cols-2 gap-6 max-w-xl mx-auto">
+            <div className="text-center">
+              <p className="text-xl font-bold text-[#09144a] mb-1">UNCS</p>
+              <p className="text-gray-500">
                 1471 NE 26th St, 2nd Floor<br />
                 Fort Lauderdale, FL 33305
               </p>
+              <p className="text-sm text-gray-400 font-semibold mt-2">
+                Mon&ndash;Fri, 9 AM &ndash; 3 PM
+              </p>
             </div>
-            <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm text-center">
-              <p className="font-bold text-teal-900 text-lg">BPHI</p>
-              <p className="text-gray-600 mt-1">
+            <div className="text-center">
+              <p className="text-xl font-bold text-[#09144a] mb-1">BPHI</p>
+              <p className="text-gray-500">
                 920 NW 7th Ave<br />
                 Fort Lauderdale, FL 33311
               </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust */}
-      <section className="bg-teal-900 text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="grid sm:grid-cols-3 gap-8 text-center">
-            <div>
-              <p className="text-lg font-bold">501(c)(3) Nonprofit</p>
-              <p className="text-sm text-teal-200 mt-1">
-                EIN #84-4044721. Your donation is tax-deductible.
-              </p>
-            </div>
-            <div>
-              <p className="text-lg font-bold">100% Direct Impact</p>
-              <p className="text-sm text-teal-200 mt-1">
-                Every dollar funds shelter decorations. UNCS covers all overhead.
-              </p>
-            </div>
-            <div>
-              <p className="text-lg font-bold">Employee-Driven</p>
-              <p className="text-sm text-teal-200 mt-1">
-                Organized and run by UNCS employees who volunteer their time.
+              <p className="text-sm text-gray-400 font-semibold mt-2">
+                Mon&ndash;Fri, 9 AM &ndash; 3 PM
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="bg-warm-50">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-teal-900">
-            Make This Holiday Magical
-          </h2>
-          <p className="mt-4 text-gray-600 max-w-xl mx-auto text-lg">
-            Whether you give $50 or $2,500, donate supplies, or drop off decorations —
-            you&apos;re bringing the holiday spirit to families who need it most.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href={STRIPE_LINK}
-              className="inline-flex items-center justify-center px-10 py-4 bg-gold-500 text-white text-xl font-bold rounded-lg hover:bg-gold-400 transition-colors shadow-lg"
-            >
-              Donate Now
-            </a>
-            <a
-              href="/wishlist"
-              className="inline-flex items-center justify-center px-10 py-4 bg-white text-teal-900 text-xl font-bold rounded-lg hover:bg-gray-50 transition-colors shadow-lg border-2 border-gray-200"
-            >
-              Shop Wish List
-            </a>
+      {/* Trust Footer */}
+      <section className="bg-gray-50 border-t border-gray-200">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+          <div className="grid sm:grid-cols-3 gap-6 text-center">
+            <div>
+              <p className="font-bold text-[#09144a]">501(c)(3) Nonprofit</p>
+              <p className="text-sm text-gray-400 mt-1">
+                EIN #84-4044721. Tax-deductible.
+              </p>
+            </div>
+            <div>
+              <p className="font-bold text-[#09144a]">100% Direct Impact</p>
+              <p className="text-sm text-gray-400 mt-1">
+                Every dollar funds shelter decorations.
+              </p>
+            </div>
+            <div>
+              <p className="font-bold text-[#09144a]">Employee-Driven</p>
+              <p className="text-sm text-gray-400 mt-1">
+                Organized by UNCS volunteers.
+              </p>
+            </div>
           </div>
         </div>
       </section>
