@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
         hostname: "plus.unsplash.com",
         pathname: "/**",
       },
+      {
+        /* WHY: Slideshow CMS uploads images to Supabase Storage */
+        protocol: "https",
+        hostname: "jbtnqubkxpgpzpvsdkfa.supabase.co",
+        pathname: "/storage/**",
+      },
     ],
   },
   async redirects() {
@@ -52,7 +58,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' https: data:",
               "font-src 'self'",
-              "connect-src 'self' https://api.stripe.com https://*.supabase.co https://api.resend.com",
+              "connect-src 'self' https://api.stripe.com https://*.supabase.co https://api.resend.com https://login.microsoftonline.com",
               "frame-src https://js.stripe.com https://www.google.com",
               "frame-ancestors 'none'",
             ].join("; "),

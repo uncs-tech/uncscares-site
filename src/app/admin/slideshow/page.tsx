@@ -16,6 +16,7 @@ import {
   YearCard,
   FlyerCard,
   QrCard,
+  CollageCard,
 } from "@/components/slideshow/SlideRenderers";
 
 /* ---------- Constants ---------- */
@@ -26,6 +27,7 @@ const SLIDE_TYPE_LABELS: Record<SlideType, string> = {
   year: "Year",
   flyer: "Flyer",
   qr: "QR Code",
+  collage: "Collage",
 };
 
 const SLIDE_TYPE_COLORS: Record<SlideType, string> = {
@@ -34,6 +36,7 @@ const SLIDE_TYPE_COLORS: Record<SlideType, string> = {
   year: "#d97706",
   flyer: "#dc2626",
   qr: "#7c3aed",
+  collage: "#0891b2",
 };
 
 /* ---------- Main Page ---------- */
@@ -84,6 +87,7 @@ export default function AdminSlideshowPage() {
       year: { year: "2026", caption: "", photos: [] },
       flyer: { src: "" },
       qr: { src: "", heading: "Scan to Donate", subheading: "" },
+      collage: { photos: [] },
     };
 
     try {
@@ -506,6 +510,7 @@ function SlideEditor({
           {previewSlide.type === "year" && <YearCard slide={previewSlide} />}
           {previewSlide.type === "flyer" && <FlyerCard slide={previewSlide} />}
           {previewSlide.type === "qr" && <QrCard slide={previewSlide} />}
+          {previewSlide.type === "collage" && <CollageCard slide={previewSlide} />}
         </div>
       </div>
 
@@ -779,6 +784,7 @@ function SlideshowPreview({ slides, onClose }: { slides: Slide[]; onClose: () =>
         {slide.type === "year" && <YearCard slide={slide} />}
         {slide.type === "flyer" && <FlyerCard slide={slide} />}
         {slide.type === "qr" && <QrCard slide={slide} />}
+        {slide.type === "collage" && <CollageCard slide={slide} />}
       </div>
 
       <div className="absolute bottom-6 right-8 z-50 text-sm font-medium tracking-wider" style={{ color: C.silverText }}>

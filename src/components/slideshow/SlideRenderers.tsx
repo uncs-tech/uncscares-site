@@ -7,6 +7,7 @@ import {
   type YearSlide,
   type FlyerSlide,
   type QrSlide,
+  type CollageSlide,
 } from "@/lib/slideshow-types";
 
 /* ---------- Snowflakes overlay ---------- */
@@ -266,4 +267,45 @@ export function QrCard({ slide }: { slide: QrSlide }) {
       <SlideBranding variant="dark" />
     </div>
   );
+}
+
+export function CollageCard({ slide }: { slide: CollageSlide }) {
+  /* WHY: Uses CSS grid with explicit fr units so cells fill 100% of the
+     viewport on any screen. object-cover fills each cell edge-to-edge.
+     object-position: center 20% keeps faces visible (most people are
+     in the upper portion of party photos). */
+  const count = slide.photos.length;
+  const imgClass = "absolute inset-0 w-full h-full object-cover";
+  const imgStyle = { objectPosition: "center 20%" };
+
+  return (
+    <div className="h-full w-full relative" style={{ background: "#0a1535" }}>
+      <Snowflakes />
+      <div className="absolute inset-0" style={{ display: "grid", gap: "2px", ...gridStyle(count) }}>
+        {slide.photos.slice(0, 4).map((src, i) => (
+          <div
+            key={i}
+            className="relative overflow-hidden"
+            style={count === 3 && i === 0 ? { gridRow: "1 / 3" } : undefined}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" className={imgClass} style={imgStyle} />
+          </div>
+        ))}
+      </div>
+      <SlideBranding variant="dark" />
+    </div>
+  );
+}
+
+/* WHY: Returns CSS grid template based on photo count.
+   1 = full screen, 2 = two columns, 3 = big left + two stacked right,
+   4 = 2x2 grid. All use fr units so they fill 100vh/100vw exactly. */
+function gridStyle(count: number): React.CSSProperties {
+  switch (count) {
+    case 1: return { gridTemplateColumns: "1fr", gridTemplateRows: "1fr" };
+    case 2: return { gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr" };
+    case 3: return { gridTemplateColumns: "3fr 2fr", gridTemplateRows: "1fr 1fr" };
+    default: return { gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr" };
+  }
 }

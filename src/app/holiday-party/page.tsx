@@ -3,7 +3,7 @@
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { type Slide, DEFAULT_DURATION_MS, C } from "@/lib/slideshow-types";
-import { TitleCard, PhotoCard, YearCard, FlyerCard, QrCard } from "@/components/slideshow/SlideRenderers";
+import { TitleCard, PhotoCard, YearCard, FlyerCard, QrCard, CollageCard } from "@/components/slideshow/SlideRenderers";
 
 /* WHY: 5-minute refresh interval so admin changes (new slides, reorders,
    deletions) appear on the TV without anyone touching it. */
@@ -264,6 +264,7 @@ function HolidayPartySlideshow() {
         {slide.type === "year" && <YearCard slide={slide} />}
         {slide.type === "flyer" && <FlyerCard slide={slide} />}
         {slide.type === "qr" && <QrCard slide={slide} />}
+        {slide.type === "collage" && <CollageCard slide={slide} />}
       </div>
 
       {/* Bottom status bar */}

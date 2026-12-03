@@ -61,11 +61,22 @@ export interface QrSlide {
   durationMs?: number;
 }
 
-export type Slide = TitleSlide | PhotoSlide | YearSlide | FlyerSlide | QrSlide;
+export interface CollageSlide {
+  type: "collage";
+  photos: string[];
+  /* WHY: 1-4 photos per slide in a dynamic grid layout.
+     Keeps the slideshow visually varied — not every slide is a single full-bleed photo. */
+  durationMs?: number;
+}
+
+export type Slide = TitleSlide | PhotoSlide | YearSlide | FlyerSlide | QrSlide | CollageSlide;
 
 export type SlideType = Slide["type"];
 
-export const DEFAULT_DURATION_MS = 8000;
+/** Validate slide_type for DB constraint */
+export const VALID_SLIDE_TYPES: SlideType[] = ["title", "photo", "year", "flyer", "qr", "collage"];
+
+export const DEFAULT_DURATION_MS = 4000;
 
 /* ---------- Database row shape ---------- */
 
@@ -79,8 +90,14 @@ export interface SlideRow {
   updated_at: string;
 }
 
-/** Convert a database row to the Slide union type used by renderers */
+/** Convert a database row to the Slide union type used by renderers.
+ *  WHY: Collage slides are stored as slide_type="photo" with a photos[] array
+ *  in data (DB CHECK constraint doesn't include "collage"). We detect the
+ *  array here and remap the type for the renderer. */
 export function rowToSlide(row: SlideRow): Slide {
+  if (row.slide_type === "photo" && Array.isArray(row.data.photos)) {
+    return { type: "collage", ...row.data } as Slide;
+  }
   return { type: row.slide_type, ...row.data } as Slide;
 }
 
