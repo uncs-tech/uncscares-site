@@ -5,6 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { type Slide, DEFAULT_DURATION_MS, C } from "@/lib/slideshow-types";
 import { TitleCard, PhotoCard, YearCard, FlyerCard, QrCard, CollageCard } from "@/components/slideshow/SlideRenderers";
 
+/* WHY: Mode can be passed as a prop from dedicated route pages (/leader, /sync)
+   so devices don't need to type query params. Falls back to search params
+   for backward compatibility with ?sync and ?sync&leader URLs. */
+export type SlideshowMode = "standalone" | "leader" | "follower";
+
 /* WHY: 5-minute refresh interval so admin changes (new slides, reorders,
    deletions) appear on the TV without anyone touching it. */
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
@@ -46,33 +51,53 @@ const FALLBACK_SLIDES: Slide[] = [
   },
 ];
 
+/* WHY: Shared loading spinner used by all slideshow entry points */
+function SlideshowLoading() {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: C.frostWhite }}>
+      <div className="text-center">
+        <div className="w-10 h-10 border-4 rounded-full animate-spin mx-auto mb-4"
+          style={{ borderColor: C.iceSilver, borderTopColor: C.deepBlue }} />
+        <p className="text-sm uppercase tracking-[0.3em] font-semibold" style={{ color: C.silverText }}>Loading</p>
+      </div>
+    </div>
+  );
+}
+
 /* WHY: Suspense boundary required by Next.js 16 when using useSearchParams()
    in a page that may be statically prerendered. */
 export default function HolidayPartyPage() {
   return (
-    <Suspense fallback={
-      <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: C.frostWhite }}>
-        <div className="text-center">
-          <div className="w-10 h-10 border-4 rounded-full animate-spin mx-auto mb-4"
-            style={{ borderColor: C.iceSilver, borderTopColor: C.deepBlue }} />
-          <p className="text-sm uppercase tracking-[0.3em] font-semibold" style={{ color: C.silverText }}>Loading</p>
-        </div>
-      </div>
-    }>
+    <Suspense fallback={<SlideshowLoading />}>
       <HolidayPartySlideshow />
     </Suspense>
   );
 }
 
-function HolidayPartySlideshow() {
+/* WHY: Exported so /leader and /sync pages can render the slideshow
+   with a fixed mode prop, avoiding query-param issues on TVs/tablets. */
+export function HolidayPartySlideshowWithMode({ mode }: { mode: SlideshowMode }) {
+  return (
+    <Suspense fallback={<SlideshowLoading />}>
+      <HolidayPartySlideshow forceMode={mode} />
+    </Suspense>
+  );
+}
+
+function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
   const searchParams = useSearchParams();
   /* WHY: URL params control sync behavior:
      - No params: standalone mode (original behavior, backward compatible)
      - ?sync: follower mode (polls leader's index)
      - ?sync&leader: leader mode (auto-advances + broadcasts index)
-     Both leader and follower screens load the same slides from the API. */
-  const isSyncEnabled = searchParams.has("sync");
-  const isLeader = searchParams.has("leader");
+     forceMode overrides search params when set by /leader or /sync pages. */
+  const mode: SlideshowMode = forceMode ?? (
+    searchParams.has("sync")
+      ? (searchParams.has("leader") ? "leader" : "follower")
+      : "standalone"
+  );
+  const isSyncEnabled = mode === "leader" || mode === "follower";
+  const isLeader = mode === "leader";
 
   const [slides, setSlides] = useState<Slide[]>([]);
   const [current, setCurrent] = useState(0);
