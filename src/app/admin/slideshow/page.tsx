@@ -19,6 +19,17 @@ import {
   CollageCard,
 } from "@/components/slideshow/SlideRenderers";
 
+/* ---------- Helpers ---------- */
+
+/* WHY: DB stores collage slides as slide_type="photo" with photos[] in data.
+   This helper resolves the effective type for display and editing. */
+function effectiveType(row: SlideRow): SlideType {
+  if (row.slide_type === "photo" && Array.isArray((row.data as Record<string, unknown>).photos)) {
+    return "collage";
+  }
+  return row.slide_type as SlideType;
+}
+
 /* ---------- Constants ---------- */
 
 const SLIDE_TYPE_LABELS: Record<SlideType, string> = {
@@ -337,6 +348,14 @@ export default function AdminSlideshowPage() {
 
 /* ---------- Slide list item ---------- */
 
+/* WHY: Extract the first image URL from any slide type so we can show
+   a thumbnail in the list. Returns empty string if no image exists. */
+function getThumbUrl(data: Record<string, unknown>): string {
+  if (typeof data.src === "string" && data.src) return data.src;
+  if (Array.isArray(data.photos) && typeof data.photos[0] === "string") return data.photos[0];
+  return "";
+}
+
 function SlideListItem({
   slide,
   index,
@@ -360,6 +379,8 @@ function SlideListItem({
     (data.year as string) ||
     (data.src ? "Image" : "") ||
     "Untitled";
+  const thumb = getThumbUrl(data);
+  const eType = effectiveType(slide);
 
   return (
     <div
@@ -391,12 +412,34 @@ function SlideListItem({
       {/* Order number */}
       <span className="text-xs font-mono text-gray-400 w-6 text-center">{index + 1}</span>
 
+      {/* Thumbnail — shows the first image for photo/flyer/qr/collage/year slides */}
+      {thumb ? (
+        <div className="w-12 h-9 rounded overflow-hidden shrink-0 border border-gray-200 relative bg-gray-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={thumb}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+          />
+        </div>
+      ) : (
+        <div
+          className="w-12 h-9 rounded shrink-0 flex items-center justify-center"
+          style={{ background: SLIDE_TYPE_COLORS[eType] + "20" }}
+        >
+          <span className="text-[10px] font-bold uppercase" style={{ color: SLIDE_TYPE_COLORS[eType] }}>
+            {eType === "title" ? "Tt" : eType === "qr" ? "QR" : "—"}
+          </span>
+        </div>
+      )}
+
       {/* Type badge */}
       <span
         className="px-2 py-0.5 rounded text-[10px] font-bold uppercase text-white shrink-0"
-        style={{ background: SLIDE_TYPE_COLORS[slide.slide_type as SlideType] }}
+        style={{ background: SLIDE_TYPE_COLORS[eType] }}
       >
-        {slide.slide_type}
+        {eType}
       </span>
 
       {/* Label */}
@@ -495,7 +538,7 @@ function SlideEditor({
     input.click();
   }
 
-  const type = slide.slide_type as SlideType;
+  const type = effectiveType(slide);
 
   // Build a live preview Slide object from current editor state
   const previewSlide: Slide = { type: type, ...data } as Slide;
@@ -641,6 +684,61 @@ function SlideEditor({
                   >
                     Upload
                   </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Collage photos (up to 4) */}
+        {type === "collage" && (
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+              Photos (up to 4)
+            </label>
+            {[0, 1, 2, 3].map((i) => {
+              const photos = (data.photos as string[]) || [];
+              return (
+                <div key={i} className="flex items-center gap-2 mb-2">
+                  <span className="text-xs text-gray-400 w-4">{i + 1}.</span>
+                  {photos[i] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photos[i]}
+                      alt=""
+                      className="w-12 h-12 object-cover rounded border border-gray-200"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                    />
+                  )}
+                  <input
+                    type="text"
+                    value={photos[i] || ""}
+                    onChange={(e) => {
+                      const updated = [...photos];
+                      updated[i] = e.target.value;
+                      updateField("photos", updated);
+                    }}
+                    placeholder="Image URL"
+                    className="flex-1 px-2 py-1 text-xs border border-gray-200 rounded"
+                  />
+                  <button
+                    onClick={() => handlePhotosUpload(i)}
+                    disabled={uploading}
+                    className="px-2 py-1 text-[10px] font-medium rounded border border-gray-300 text-gray-500 hover:bg-gray-50"
+                  >
+                    Upload
+                  </button>
+                  {photos[i] && (
+                    <button
+                      onClick={() => {
+                        const updated = photos.filter((_, idx) => idx !== i);
+                        updateField("photos", updated);
+                      }}
+                      className="px-2 py-1 text-[10px] font-medium rounded border border-red-200 text-red-500 hover:bg-red-50"
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
               );
             })}

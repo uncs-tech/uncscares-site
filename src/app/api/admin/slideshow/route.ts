@@ -56,9 +56,13 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: "slide_type and data are required" }, { status: 400 });
     }
 
+    /* WHY: DB CHECK constraint only allows these 5 values. Collage slides
+       are stored as "photo" with a photos[] array in data — the frontend
+       remaps them via rowToSlide(). */
     const validTypes = ["title", "photo", "year", "flyer", "qr"];
-    if (!validTypes.includes(slide_type)) {
-      return Response.json({ error: `Invalid slide_type. Must be one of: ${validTypes.join(", ")}` }, { status: 400 });
+    const dbType = slide_type === "collage" ? "photo" : slide_type;
+    if (!validTypes.includes(dbType)) {
+      return Response.json({ error: `Invalid slide_type. Must be one of: ${validTypes.join(", ")}, collage` }, { status: 400 });
     }
 
     const supabase = getSupabase();
@@ -75,7 +79,7 @@ export async function POST(request: NextRequest) {
 
     const { data: created, error } = await supabase
       .from("slideshow_slides")
-      .insert({ slide_type, data, is_draft, sort_order: nextOrder })
+      .insert({ slide_type: dbType, data, is_draft, sort_order: nextOrder })
       .select()
       .single();
 

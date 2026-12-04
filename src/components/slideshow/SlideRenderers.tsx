@@ -79,12 +79,19 @@ export function PhotoCard({ slide }: { slide: PhotoSlide }) {
 
   return (
     <div className="relative h-full" style={{ background: "#0a1535" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={slide.src}
-        alt=""
-        className={`absolute inset-0 w-full h-full ${hasText ? "object-cover object-top" : "object-contain"}`}
-      />
+      {slide.src ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={slide.src}
+          alt=""
+          className={`absolute inset-0 w-full h-full ${hasText ? "object-cover object-top" : "object-contain"}`}
+          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-white/30 text-sm">No image set</span>
+        </div>
+      )}
       {/* Uniform soft vignette — not heavy on one side */}
       <div
         className="absolute inset-0"
@@ -159,13 +166,18 @@ export function FlyerCard({ slide }: { slide: FlyerSlide }) {
       style={{ background: `linear-gradient(180deg, ${C.deepBlue} 0%, #0f1a45 100%)` }}
     >
       <Snowflakes />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={slide.src}
-        alt="UNCS 25th Anniversary Holiday Soirée — A Winter Wonderland"
-        className="max-h-[95vh] max-w-[95vw] object-contain z-20"
-        style={{ filter: "drop-shadow(0 12px 48px rgba(0,0,0,0.4))" }}
-      />
+      {slide.src ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={slide.src}
+          alt="UNCS 25th Anniversary Holiday Soirée — A Winter Wonderland"
+          className="max-h-[95vh] max-w-[95vw] object-contain z-20"
+          style={{ filter: "drop-shadow(0 12px 48px rgba(0,0,0,0.4))" }}
+          onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+        />
+      ) : (
+        <span className="text-white/30 text-sm z-20">No flyer image set</span>
+      )}
     </div>
   );
 }
@@ -274,22 +286,37 @@ export function CollageCard({ slide }: { slide: CollageSlide }) {
      viewport on any screen. object-cover fills each cell edge-to-edge.
      object-position: center 20% keeps faces visible (most people are
      in the upper portion of party photos). */
-  const count = slide.photos.length;
+  const photos = slide.photos.filter(Boolean);
+  const count = photos.length;
   const imgClass = "absolute inset-0 w-full h-full object-cover";
   const imgStyle = { objectPosition: "center 20%" };
+
+  if (count === 0) {
+    return (
+      <div className="h-full w-full relative flex items-center justify-center" style={{ background: "#0a1535" }}>
+        <span className="text-white/30 text-sm">No photos added</span>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full w-full relative" style={{ background: "#0a1535" }}>
       <Snowflakes />
       <div className="absolute inset-0" style={{ display: "grid", gap: "2px", ...gridStyle(count) }}>
-        {slide.photos.slice(0, 4).map((src, i) => (
+        {photos.slice(0, 4).map((src, i) => (
           <div
             key={i}
             className="relative overflow-hidden"
             style={count === 3 && i === 0 ? { gridRow: "1 / 3" } : undefined}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt="" className={imgClass} style={imgStyle} />
+            <img
+              src={src}
+              alt=""
+              className={imgClass}
+              style={imgStyle}
+              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+            />
           </div>
         ))}
       </div>
