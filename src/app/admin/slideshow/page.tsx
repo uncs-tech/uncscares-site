@@ -52,6 +52,11 @@ const SLIDE_TYPE_COLORS: Record<SlideType, string> = {
 
 /* ---------- Main Page ---------- */
 
+/* WHY: 50 slides per page keeps the browser stable — 736 slides with
+   thumbnails was crashing the tab. Pagination lets you navigate and
+   still bulk-manage the full set. */
+const PAGE_SIZE = 50;
+
 export default function AdminSlideshowPage() {
   const { accounts } = useMsal();
   const userName = accounts[0]?.name || "Admin";
@@ -63,6 +68,7 @@ export default function AdminSlideshowPage() {
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: "ok" | "err" } | null>(null);
+  const [page, setPage] = useState(0);
 
   const flash = (text: string, type: "ok" | "err" = "ok") => {
     setMessage({ text, type });
@@ -174,6 +180,30 @@ export default function AdminSlideshowPage() {
     } catch {
       flash("Failed to save order", "err");
       fetchSlides();
+    }
+  }
+
+  async function bulkDelete(ids: string[]) {
+    if (ids.length === 0) return;
+    if (!confirm(`Delete ${ids.length} slides? This cannot be undone.`)) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/slideshow/bulk-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      const result = await res.json();
+      setSlides((prev) => prev.filter((s) => !ids.includes(s.id)));
+      if (editingSlide && ids.includes(editingSlide.id)) setEditingSlide(null);
+      flash(`Deleted ${result.deleted} slides`);
+      /* WHY: If we deleted all slides on the current page, go back a page */
+      setPage((p) => Math.min(p, Math.max(0, Math.ceil((slides.length - ids.length) / PAGE_SIZE) - 1)));
+    } catch {
+      flash("Failed to delete slides", "err");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -302,25 +332,77 @@ export default function AdminSlideshowPage() {
             </div>
           </div>
 
-          {/* Scrollable slide list */}
+          {/* Scrollable slide list — paginated to prevent browser crashes */}
           <div className="flex-1 overflow-y-auto py-1">
             {loading ? (
               <div className="text-center py-20 text-gray-400 text-sm">Loading...</div>
             ) : slides.length === 0 ? (
               <div className="text-center py-20 text-gray-400 text-sm">No slides yet.</div>
             ) : (
-              slides.map((slide, idx) => (
-                <SlideListItem
-                  key={slide.id}
-                  slide={slide}
-                  index={idx}
-                  total={slides.length}
-                  isSelected={editingSlide?.id === slide.id}
-                  onSelect={() => setEditingSlide(slide)}
-                  onMove={(dir) => moveSlide(slide.id, dir)}
-                  onDelete={() => deleteSlide(slide.id)}
-                />
-              ))
+              slides.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((slide, pageIdx) => {
+                const globalIdx = page * PAGE_SIZE + pageIdx;
+                return (
+                  <SlideListItem
+                    key={slide.id}
+                    slide={slide}
+                    index={globalIdx}
+                    total={slides.length}
+                    isSelected={editingSlide?.id === slide.id}
+                    onSelect={() => setEditingSlide(slide)}
+                    onMove={(dir) => moveSlide(slide.id, dir)}
+                    onDelete={() => deleteSlide(slide.id)}
+                  />
+                );
+              })
+            )}
+          </div>
+
+          {/* Pagination + bulk actions */}
+          <div className="px-4 py-2 border-t border-gray-100 space-y-2">
+            {slides.length > PAGE_SIZE && (
+              <div className="flex items-center justify-between text-xs">
+                <button
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0}
+                  className="px-2 py-1 rounded border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30"
+                >
+                  &larr; Prev
+                </button>
+                <span className="text-gray-400">
+                  {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, slides.length)} of {slides.length}
+                </span>
+                <button
+                  onClick={() => setPage((p) => Math.min(Math.ceil(slides.length / PAGE_SIZE) - 1, p + 1))}
+                  disabled={(page + 1) * PAGE_SIZE >= slides.length}
+                  className="px-2 py-1 rounded border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30"
+                >
+                  Next &rarr;
+                </button>
+              </div>
+            )}
+            {slides.length > 0 && (
+              <div className="flex gap-2 text-xs">
+                <button
+                  onClick={() => {
+                    const pageIds = slides.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => s.id);
+                    bulkDelete(pageIds);
+                  }}
+                  disabled={saving}
+                  className="px-2 py-1 rounded border border-red-200 text-red-500 hover:bg-red-50 disabled:opacity-30"
+                >
+                  Delete Page ({Math.min(PAGE_SIZE, slides.length - page * PAGE_SIZE)})
+                </button>
+                <button
+                  onClick={() => {
+                    const collageIds = slides.filter((s) => effectiveType(s) === "collage").map((s) => s.id);
+                    bulkDelete(collageIds);
+                  }}
+                  disabled={saving || slides.filter((s) => effectiveType(s) === "collage").length === 0}
+                  className="px-2 py-1 rounded border border-red-200 text-red-500 hover:bg-red-50 disabled:opacity-30"
+                >
+                  Delete All Collage ({slides.filter((s) => effectiveType(s) === "collage").length})
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -419,6 +501,7 @@ function SlideListItem({
           <img
             src={thumb}
             alt=""
+            loading="lazy"
             className="absolute inset-0 w-full h-full object-cover"
             onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
           />
