@@ -30,7 +30,8 @@ function SlideBranding({ variant = "light" }: { variant?: "light" | "dark" }) {
   const opacity = variant === "light" ? "opacity-40" : "opacity-60";
   return (
     <div className={`absolute bottom-8 left-0 right-0 flex items-center justify-center gap-4 z-20 ${opacity}`}>
-      <span className="text-xs font-medium tracking-widest uppercase" style={{ color: variant === "light" ? C.silverText : "#ffffff" }}>
+      <span className="font-medium tracking-widest uppercase"
+        style={{ color: variant === "light" ? C.slateBlue : "#ffffff", fontFamily: "var(--font-montserrat)", fontSize: "11px" }}>
         Powered by
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -47,22 +48,24 @@ export function TitleCard({ slide }: { slide: TitleSlide }) {
   return (
     <div
       className="h-full flex flex-col items-center justify-center px-12 text-center relative"
-      style={{ background: `linear-gradient(180deg, ${C.white} 0%, ${C.iceSilver} 100%)` }}
+      style={{ background: `linear-gradient(180deg, ${C.snowWhite} 0%, ${C.iceBlue} 100%)` }}
     >
       <Snowflakes />
       {slide.label && (
-        <p className="text-xs uppercase tracking-[0.4em] font-semibold mb-8 z-20 relative" style={{ color: C.brightBlue }}>
+        <p className="uppercase tracking-[0.4em] font-medium mb-8 z-20 relative"
+          style={{ color: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "12px" }}>
           {slide.label}
         </p>
       )}
       <h1
-        className="text-5xl sm:text-6xl lg:text-8xl font-bold leading-[1.05] whitespace-pre-line z-20 relative"
-        style={{ color: C.deepBlue }}
+        className="font-bold leading-[1.05] whitespace-pre-line z-20 relative"
+        style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(48px, 8vw, 96px)" }}
       >
         {slide.heading}
       </h1>
       {slide.subheading && (
-        <p className="mt-8 text-xl sm:text-2xl font-medium leading-relaxed whitespace-pre-line z-20 relative" style={{ color: C.silverText }}>
+        <p className="mt-8 font-medium leading-relaxed whitespace-pre-line z-20 relative"
+          style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(20px, 3vw, 36px)" }}>
           {slide.subheading}
         </p>
       )}
@@ -78,7 +81,7 @@ export function PhotoCard({ slide }: { slide: PhotoSlide }) {
   const hasText = !!(slide.heading || slide.subheading);
 
   return (
-    <div className="relative h-full" style={{ background: "#0a1535" }}>
+    <div className="relative h-full" style={{ background: C.midnightNavy }}>
       {slide.src ? (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
@@ -97,20 +100,22 @@ export function PhotoCard({ slide }: { slide: PhotoSlide }) {
         className="absolute inset-0"
         style={{
           background: hasText
-            ? "radial-gradient(ellipse at center, rgba(26,43,107,0.15) 40%, rgba(26,43,107,0.5) 100%)"
-            : "radial-gradient(ellipse at center, transparent 50%, rgba(10,21,53,0.6) 100%)",
+            ? "radial-gradient(ellipse at center, rgba(8,15,48,0.15) 40%, rgba(8,15,48,0.5) 100%)"
+            : "radial-gradient(ellipse at center, transparent 50%, rgba(8,15,48,0.6) 100%)",
         }}
       />
       <Snowflakes />
       {hasText && (
         <div className="absolute bottom-16 left-0 right-0 text-center px-12 z-20">
           {slide.heading && (
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.1] whitespace-pre-line text-white drop-shadow-lg">
+            <h1 className="font-bold leading-[1.1] whitespace-pre-line text-white drop-shadow-lg"
+              style={{ fontFamily: "var(--font-playfair)", fontSize: "clamp(28px, 5vw, 60px)" }}>
               {slide.heading}
             </h1>
           )}
           {slide.subheading && (
-            <p className="mt-4 text-base sm:text-lg font-medium leading-relaxed whitespace-pre-line drop-shadow-md" style={{ color: C.iceSilver }}>
+            <p className="mt-4 font-medium leading-relaxed whitespace-pre-line drop-shadow-md"
+              style={{ color: C.iceBlue, fontFamily: "var(--font-montserrat)", fontSize: "clamp(14px, 2vw, 20px)" }}>
               {slide.subheading}
             </p>
           )}
@@ -127,28 +132,31 @@ export function YearCard({ slide }: { slide: YearSlide }) {
       <Snowflakes />
       {/* Left panel — year + caption (z-30 to stay above photos) */}
       <div className="w-[35%] flex flex-col justify-center px-12 sm:px-16 z-30 shrink-0 relative">
-        <p className="text-xs uppercase tracking-[0.4em] font-semibold mb-4" style={{ color: C.brightBlue }}>
+        <p className="uppercase tracking-[0.4em] font-medium mb-4"
+          style={{ color: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "12px" }}>
           Through the Years
         </p>
-        <h1 className="text-[100px] sm:text-[140px] font-bold leading-none" style={{ color: C.deepBlue }}>
+        <h1 className="font-bold leading-none"
+          style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(80px, 12vw, 140px)" }}>
           {slide.year}
         </h1>
-        <p className="mt-4 text-xl font-normal" style={{ color: C.silverText }}>
+        <p className="mt-4 font-normal"
+          style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(18px, 2vw, 24px)" }}>
           {slide.caption}
         </p>
       </div>
       {/* Right panel — photo grid (z-10, behind text) */}
       <div className="w-[65%] flex flex-col gap-3 p-3 pt-8 pb-20 z-10">
-        <div className="flex-[2] relative overflow-hidden rounded-lg min-h-0">
+        <div className="flex-[2] relative overflow-hidden min-h-0" style={{ borderRadius: "4px" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={slide.photos[0]} alt={`UNCS ${slide.year}`} className="absolute inset-0 w-full h-full object-cover" />
         </div>
         <div className="flex-1 flex gap-3 min-h-0">
-          <div className="flex-1 relative overflow-hidden rounded-lg">
+          <div className="flex-1 relative overflow-hidden" style={{ borderRadius: "4px" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={slide.photos[1] || slide.photos[0]} alt={`UNCS ${slide.year}`} className="absolute inset-0 w-full h-full object-cover" />
           </div>
-          <div className="flex-1 relative overflow-hidden rounded-lg">
+          <div className="flex-1 relative overflow-hidden" style={{ borderRadius: "4px" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={slide.photos[2] || slide.photos[0]} alt={`UNCS ${slide.year}`} className="absolute inset-0 w-full h-full object-cover" />
           </div>
@@ -163,7 +171,7 @@ export function FlyerCard({ slide }: { slide: FlyerSlide }) {
   return (
     <div
       className="h-full flex items-center justify-center relative"
-      style={{ background: `linear-gradient(180deg, ${C.deepBlue} 0%, #0f1a45 100%)` }}
+      style={{ background: `linear-gradient(180deg, ${C.royalNavy} 0%, ${C.midnightNavy} 100%)` }}
     >
       <Snowflakes />
       {slide.src ? (
@@ -183,43 +191,44 @@ export function FlyerCard({ slide }: { slide: FlyerSlide }) {
 }
 
 export function QrCard({ slide }: { slide: QrSlide }) {
-  /* WHY: Styled to match the printed Holiday Bicycle & Toy Drive flyer —
-     deep blue gradient background, frosted white center panel, decorative
-     border, "DONATE TODAY" badge, same winter wonderland visual language. */
+  /* WHY: Styled to match Emma's brand system — DIVA Blue gradient background,
+     snow-white center panel, royal navy accents, Cinzel heading. */
   return (
     <div
       className="h-full flex items-center justify-center relative overflow-hidden"
-      style={{ background: `radial-gradient(ellipse at center, #1a3a7b 0%, ${C.deepBlue} 50%, #0a1535 100%)` }}
+      style={{ background: `radial-gradient(ellipse at center, ${C.divaBlue} 0%, ${C.royalNavy} 50%, ${C.midnightNavy} 100%)` }}
     >
       <Snowflakes />
 
       {/* Frosted center card */}
       <div
-        className="relative z-20 flex flex-col items-center text-center px-16 py-14 rounded-xl mx-8 max-w-2xl"
+        className="relative z-20 flex flex-col items-center text-center px-16 py-14 mx-8 max-w-2xl"
+        /* WHY: 4px radius per Emma's --radius-card spec */
         style={{
           background: "rgba(255,255,255,0.95)",
-          boxShadow: "0 0 80px rgba(26,43,107,0.3), 0 0 0 1px rgba(255,255,255,0.4)",
+          borderRadius: "4px",
+          boxShadow: `0 0 80px rgba(16,27,86,0.3), 0 0 0 1px rgba(255,255,255,0.4)`,
           backdropFilter: "blur(12px)",
         }}
       >
         {/* Top accent line */}
         <div
           className="w-16 h-0.5 mb-6 rounded-full"
-          style={{ background: `linear-gradient(90deg, transparent, ${C.brightBlue}, transparent)` }}
+          style={{ background: `linear-gradient(90deg, transparent, ${C.glacierBlue}, transparent)` }}
         />
 
         {/* Small label */}
         <p
-          className="text-[10px] uppercase tracking-[0.5em] font-semibold mb-4"
-          style={{ color: C.brightBlue }}
+          className="uppercase tracking-[0.5em] font-medium mb-4"
+          style={{ color: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "10px" }}
         >
           In Honor of Our 25th Anniversary
         </p>
 
         {/* Heading */}
         <h1
-          className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.1] whitespace-pre-line mb-2"
-          style={{ color: C.deepBlue }}
+          className="font-bold leading-[1.1] whitespace-pre-line mb-2"
+          style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(28px, 5vw, 54px)" }}
         >
           {slide.heading}
         </h1>
@@ -227,8 +236,8 @@ export function QrCard({ slide }: { slide: QrSlide }) {
         {/* Subheading */}
         {slide.subheading && (
           <p
-            className="text-sm sm:text-base font-medium leading-relaxed max-w-md mb-8 italic"
-            style={{ color: C.silverText }}
+            className="font-medium leading-relaxed max-w-md mb-8"
+            style={{ color: C.slateBlue, fontFamily: "var(--font-great-vibes)", fontSize: "clamp(20px, 3vw, 36px)" }}
           >
             {slide.subheading}
           </p>
@@ -236,10 +245,11 @@ export function QrCard({ slide }: { slide: QrSlide }) {
 
         {/* QR code with decorative frame */}
         <div
-          className="rounded-lg p-4 mb-6"
+          className="p-4 mb-6"
           style={{
-            border: `2px solid ${C.deepBlue}`,
-            boxShadow: `0 4px 24px rgba(26,43,107,0.1)`,
+            border: `2px solid ${C.royalNavy}`,
+            borderRadius: "4px",
+            boxShadow: `0 4px 24px rgba(16,27,86,0.1)`,
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -252,8 +262,8 @@ export function QrCard({ slide }: { slide: QrSlide }) {
 
         {/* DONATE TODAY badge */}
         <div
-          className="px-8 py-2.5 rounded-sm text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white"
-          style={{ background: C.deepBlue }}
+          className="px-8 py-2.5 font-bold uppercase tracking-[0.3em] text-white"
+          style={{ background: C.divaBlue, borderRadius: "2px", fontFamily: "var(--font-montserrat)", fontSize: "clamp(11px, 1.5vw, 13px)" }}
         >
           Donate Today
         </div>
@@ -261,7 +271,7 @@ export function QrCard({ slide }: { slide: QrSlide }) {
         {/* Bottom accent line */}
         <div
           className="w-16 h-0.5 mt-6 rounded-full"
-          style={{ background: `linear-gradient(90deg, transparent, ${C.brightBlue}, transparent)` }}
+          style={{ background: `linear-gradient(90deg, transparent, ${C.glacierBlue}, transparent)` }}
         />
       </div>
 
@@ -293,14 +303,14 @@ export function CollageCard({ slide }: { slide: CollageSlide }) {
 
   if (count === 0) {
     return (
-      <div className="h-full w-full relative flex items-center justify-center" style={{ background: "#0a1535" }}>
+      <div className="h-full w-full relative flex items-center justify-center" style={{ background: C.midnightNavy }}>
         <span className="text-white/30 text-sm">No photos added</span>
       </div>
     );
   }
 
   return (
-    <div className="h-full w-full relative" style={{ background: "#0a1535" }}>
+    <div className="h-full w-full relative" style={{ background: C.midnightNavy }}>
       <Snowflakes />
       <div className="absolute inset-0" style={{ display: "grid", gap: "2px", ...gridStyle(count) }}>
         {photos.slice(0, 4).map((src, i) => (

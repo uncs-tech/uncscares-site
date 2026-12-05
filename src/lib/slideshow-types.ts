@@ -1,17 +1,25 @@
 /* ---------- Slideshow color scheme ---------- */
-/* WHY: DIVA Blue #194BFF is the hero color everywhere per Jerry's directive.
-   deepBlue = DIVA Blue, used as the primary accent and background.
-   brightBlue = lighter complement for gradients and links.
-   UNCS 25th Anniversary — "Putting Joy in Motion, One Bike at a Time"
-*/
+/* WHY: Emma's UNCS Cares brand color system. All slides follow this palette. */
 export const C = {
-  deepBlue: "#194BFF",   // DIVA Blue — hero color
-  brightBlue: "#4D7AFF", // lighter complement for gradients
-  iceSilver: "#e8edf5",
-  frostWhite: "#f4f6fb",
-  darkText: "#0a1a4a",
-  silverText: "#8892a8",
-  white: "#ffffff",
+  midnightNavy: "#080F30",   // darkest background
+  royalNavy: "#101B56",      // text-primary, deep accents
+  divaBlue: "#194BFF",       // hero accent color
+  glacierBlue: "#A4C5E8",    // soft accents
+  iceBlue: "#EAF2FC",        // light backgrounds
+  snowWhite: "#FAFCFF",      // page background
+  crystalSilver: "#C4CFDE",  // borders, dividers
+  slateBlue: "#526584",      // text-secondary, captions
+  uncsRed: "#9E0B22",        // accent (donate badge)
+  surface: "#FFFFFF",        // card surfaces
+  border: "#D3DFEE",         // borders
+  /* WHY: Legacy aliases so existing renderer references don't break */
+  deepBlue: "#194BFF",
+  brightBlue: "#A4C5E8",
+  iceSilver: "#EAF2FC",
+  frostWhite: "#FAFCFF",
+  darkText: "#101B56",
+  silverText: "#526584",
+  white: "#FFFFFF",
 };
 
 /* ---------- Slide types ---------- */
