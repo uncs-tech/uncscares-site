@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { C } from "@/lib/slideshow-types";
 
 /* WHY: Dedicated full-screen video page for the holiday party speech.
@@ -12,12 +12,45 @@ export default function VideoPage() {
   const [started, setStarted] = useState(false);
   const [ended, setEnded] = useState(false);
 
+  const [paused, setPaused] = useState(false);
+
   function handlePlay() {
     if (videoRef.current) {
       videoRef.current.play();
       setStarted(true);
+      setPaused(false);
     }
   }
+
+  function togglePause() {
+    if (!videoRef.current || !started || ended) return;
+    if (videoRef.current.paused) {
+      videoRef.current.play();
+      setPaused(false);
+    } else {
+      videoRef.current.pause();
+      setPaused(true);
+    }
+  }
+
+  /* WHY: Keyboard controls — spacebar to play/pause, left/right to seek 5s */
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === " ") {
+        e.preventDefault();
+        if (!started) handlePlay();
+        else togglePause();
+      }
+      if (e.key === "ArrowLeft" && videoRef.current) {
+        videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime - 5);
+      }
+      if (e.key === "ArrowRight" && videoRef.current) {
+        videoRef.current.currentTime = Math.min(videoRef.current.duration, videoRef.current.currentTime + 5);
+      }
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  });
 
   return (
     <div
@@ -29,9 +62,10 @@ export default function VideoPage() {
         src="/video/speech.mp4"
         className="w-full h-full object-contain"
         playsInline
-        onEnded={() => setEnded(true)}
+        onEnded={() => { setEnded(true); setPaused(false); }}
         onClick={() => {
           if (!started) handlePlay();
+          else if (!ended) togglePause();
         }}
       />
 
