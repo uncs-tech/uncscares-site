@@ -146,7 +146,7 @@ async function reorder() {
   // 1. Welcome slide
   ordered.push({ id: welcomeSlide.id, dur: 10000 });
   // 2. QR donate
-  ordered.push({ id: qrPool[0].id, dur: 20000 });
+  ordered.push({ id: qrPool[0].id, dur: 10000 });
   // 3. 10 collages
   for (let i = 0; i < 10 && photoIdx < photoSlides.length; i++) {
     ordered.push({ id: photoSlides[photoIdx].id, dur: 4000 });
@@ -160,7 +160,7 @@ async function reorder() {
     // 5. Merry message
     ordered.push({ id: msgPool[block].id, dur: 10000 });
     // 6. QR donate
-    ordered.push({ id: qrPool[block + 1].id, dur: 20000 });
+    ordered.push({ id: qrPool[block + 1].id, dur: 10000 });
     // 7. 10 collages
     for (let i = 0; i < 10 && photoIdx < photoSlides.length; i++) {
       ordered.push({ id: photoSlides[photoIdx].id, dur: 4000 });

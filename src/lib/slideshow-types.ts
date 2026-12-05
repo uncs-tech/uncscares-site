@@ -1,20 +1,15 @@
 /* ---------- Slideshow color scheme ---------- */
-/* WHY: Matches the 2026 Holiday Soirée "A Winter Wonderland" flyer:
-   - Royal blue:    #1a2b6b (curtains, deep accents)
-   - Bright blue:   #2255cc (chrome lettering, links)
-   - Ice silver:    #e8edf5 (backgrounds)
-   - Frost white:   #f4f6fb (lighter bg)
-   - Pure white:    #ffffff (highlights, sparkle)
-   - Dark text:     #1a1a2e (headings)
-   - Silver text:   #8892a8 (captions)
+/* WHY: DIVA Blue #194BFF is the hero color everywhere per Jerry's directive.
+   deepBlue = DIVA Blue, used as the primary accent and background.
+   brightBlue = lighter complement for gradients and links.
    UNCS 25th Anniversary — "Putting Joy in Motion, One Bike at a Time"
 */
 export const C = {
-  deepBlue: "#1a2b6b",
-  brightBlue: "#2255cc",
+  deepBlue: "#194BFF",   // DIVA Blue — hero color
+  brightBlue: "#4D7AFF", // lighter complement for gradients
   iceSilver: "#e8edf5",
   frostWhite: "#f4f6fb",
-  darkText: "#1a1a2e",
+  darkText: "#0a1a4a",
   silverText: "#8892a8",
   white: "#ffffff",
 };

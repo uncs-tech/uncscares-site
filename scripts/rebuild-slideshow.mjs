@@ -29,39 +29,27 @@ for (const line of envContent.split("\n")) {
 
 const supabase = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-/* WHY: These folders contain personal/non-UNCS photos or the China trip.
-   Only UNCS company events should appear in the holiday slideshow. */
-const EXCLUDED_FOLDERS = [
-  "2012_Teresa_Xmas",
-  "2004_Christmas_Day",
-  "2008_Christmas",
-  "2007-08_Christmas",
-  "2010_MAW_Ball",
-  "2006_Halloween_UNCS",
-  "Marketing_Assets",
-];
-
-const SOURCE_DIR = resolve(process.env.HOME, "Downloads/UNCS_Holiday_Slideshow_2026");
+/* WHY: Jerry curated exactly the photos he wants in this single folder.
+   No more guessing which folders to include/exclude. */
+const SOURCE_DIR = resolve(process.env.HOME, "Downloads/UNCS_Holiday_Slideshow_2026/UCF_Slideshow_Holiday-Party_Photos");
 const BULK_DIR = resolve(__dirname, "../public/images/holiday-slideshow/bulk");
-const TARGET_SLIDE_COUNT = 380; // ~380 collages + ~20 non-collage = ~400 total
-const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png"]);
+const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp"]);
 
 function collectPhotos() {
   const photos = [];
-  const folders = readdirSync(SOURCE_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !EXCLUDED_FOLDERS.includes(d.name));
-
-  for (const folder of folders) {
-    const folderPath = join(SOURCE_DIR, folder.name);
-    const files = readdirSync(folderPath);
-    for (const file of files) {
-      if (!IMAGE_EXTENSIONS.has(extname(file).toLowerCase())) continue;
-      /* WHY: Skip China trip photos — they're in UNCS_Trips_Events mixed
-         with other event photos. Filter by filename prefix. */
-      if (file.toLowerCase().startsWith("china")) continue;
-      photos.push({ folder: folder.name, path: join(folderPath, file), file });
+  /* WHY: Jerry organized curated photos into year subfolders (2004, 2006, etc.)
+     and a Misc folder. Scan recursively to find all images. */
+  function scan(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        scan(fullPath);
+      } else if (IMAGE_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
+        photos.push({ folder: dir.split("/").pop(), path: fullPath, file: entry.name });
+      }
     }
   }
+  scan(SOURCE_DIR);
   return photos;
 }
 
@@ -78,14 +66,10 @@ async function rebuild() {
   const allPhotos = collectPhotos();
   console.log(`   Found ${allPhotos.length} photos from ${new Set(allPhotos.map((p) => p.folder)).size} folders`);
 
-  // Shuffle and pick enough for our target
-  /* WHY: 3 photos per collage on average means we need ~1,140 photos for 380 slides.
-     We have 1,692 available, so we pick randomly to get variety. */
+  /* WHY: Use ALL curated photos — Jerry hand-picked them. Shuffle for variety. */
   const shuffled = shuffleArray([...allPhotos]);
-  const photosPerSlide = 3;
-  const needed = TARGET_SLIDE_COUNT * photosPerSlide;
-  const selected = shuffled.slice(0, Math.min(needed, shuffled.length));
-  console.log(`   Selected ${selected.length} photos for ${TARGET_SLIDE_COUNT} collage slides`);
+  const selected = shuffled;
+  console.log(`   Using all ${selected.length} curated photos`);
 
   // 2. Clear and rebuild bulk folder
   console.log("2. Rebuilding bulk folder...");
@@ -99,14 +83,21 @@ async function rebuild() {
     const num = String(i + 1).padStart(4, "0");
     const dest = join(BULK_DIR, `${num}.jpg`);
     try {
-      /* WHY: sips is macOS built-in — no ImageMagick needed. Resize to max 1920px
-         wide which is enough for TV displays while keeping files small (~200KB). */
+      /* WHY: Python Pillow handles EXIF orientation correctly —
+         ImageOps.exif_transpose() rotates pixels to match EXIF, then
+         thumbnail() resizes to max 1920px wide. sips was stripping EXIF
+         without rotating, leaving some photos upside-down. */
       execSync(
-        `sips --resampleWidth 1920 --setProperty format jpeg "${selected[i].path}" --out "${dest}" 2>/dev/null`,
+        `python3 -c "
+from PIL import Image, ImageOps
+img = Image.open('${selected[i].path.replace(/'/g, "\\'")}')
+img = ImageOps.exif_transpose(img)
+img.thumbnail((1920, 1920), Image.LANCZOS)
+img.save('${dest}', 'JPEG', quality=85)
+"`,
         { stdio: "pipe" }
       );
     } catch {
-      // Fallback: just copy if sips fails
       copyFileSync(selected[i].path, dest);
     }
     if ((i + 1) % 100 === 0) console.log(`   Resized ${i + 1}/${selected.length}`);
@@ -115,52 +106,60 @@ async function rebuild() {
 
   // 3. Delete all collage slides from DB
   console.log("3. Deleting existing collage slides from DB...");
-  /* WHY: Collages are stored as slide_type="photo" with photos[] in data.
-     We delete those but keep real photo slides (which have src, not photos[]). */
+  /* WHY: Full rebuild — delete ALL slides (including old duplicates from
+     previous reorder runs). The reorder script will recreate the welcome/year/QR
+     pattern with proper duplicates. */
   const { data: existing } = await supabase
-    .from("slideshow_slides")
-    .select("id, slide_type, data")
-    .order("sort_order");
-
-  const collageIds = existing
-    .filter((s) => s.slide_type === "photo" && Array.isArray(s.data?.photos))
-    .map((s) => s.id);
-
-  if (collageIds.length > 0) {
-    // Delete in batches of 100
-    for (let i = 0; i < collageIds.length; i += 100) {
-      const batch = collageIds.slice(i, i + 100);
-      await supabase.from("slideshow_slides").delete().in("id", batch);
-    }
-    console.log(`   Deleted ${collageIds.length} collage slides`);
-  }
-
-  // Count remaining non-collage slides
-  const { data: remaining } = await supabase
     .from("slideshow_slides")
     .select("id")
     .order("sort_order");
-  const nonCollageCount = remaining?.length || 0;
 
-  // Get max sort_order
-  const { data: maxRow } = await supabase
-    .from("slideshow_slides")
-    .select("sort_order")
-    .order("sort_order", { ascending: false })
-    .limit(1)
-    .single();
-  let nextOrder = (maxRow?.sort_order ?? -1) + 1;
+  if (existing && existing.length > 0) {
+    for (let i = 0; i < existing.length; i += 100) {
+      const batch = existing.slice(i, i + 100).map((s) => s.id);
+      await supabase.from("slideshow_slides").delete().in("id", batch);
+    }
+    console.log(`   Deleted all ${existing.length} slides`);
+  }
 
-  // 4. Create new collage slides
-  console.log("4. Creating new collage slides...");
-  const slides = [];
+  // 4. Re-seed the original title/year/QR slides
+  console.log("4. Re-seeding title, year, and QR slides...");
+  let nextOrder = 0;
+
+  const seedSlides = [
+    { slide_type: "title", data: { label: "celebrating 25 years!", heading: "Welcome to the \nUNCS \nHoliday Soiree!", subheading: "", durationMs: 10000 } },
+    { slide_type: "title", data: { label: "UNCS Cares Foundation • Est. 2002", heading: "Happy Holidays", subheading: "Putting Joy in Motion, One Bike at a Time.", durationMs: 10000 } },
+    { slide_type: "title", data: { label: "Through the Years", heading: "25 Years of\nFamily & Giving", subheading: "A look back at the moments that made us who we are.", durationMs: 10000 } },
+    { slide_type: "title", data: { label: "From Our Family to Yours", heading: "May you feel the\nwarmth of our\nfamily's love.", subheading: "Not only this holiday season, but for always.", durationMs: 10000 } },
+    { slide_type: "title", data: { heading: "May you be\nsurrounded by the\npeople you love.", subheading: "The holidays are for celebrating with the ones who matter most.", durationMs: 10000 } },
+    { slide_type: "title", data: { heading: "We wish you\ncalmness and peace.", subheading: "Good health and joy to live the true spirit of the holidays.", durationMs: 10000 } },
+    { slide_type: "title", data: { heading: "From the bottom\nof our hearts", subheading: "We hope this season brings forth great joy.", durationMs: 10000 } },
+    { slide_type: "title", data: { label: "UNCS • Est. 2002 • 25th Anniversary", heading: "Have a Cheerful\nHoliday Season!", subheading: "Love, the UNCS Family", durationMs: 10000 } },
+    { slide_type: "title", data: { label: "A Winter Wonderland • Powered by DIVA AI", heading: "Thank You", subheading: "uncscares.org", durationMs: 10000 } },
+    { slide_type: "year", data: { year: "2006", caption: "Where it all began.", photos: ["/images/holiday-slideshow/2006_Holiday_Party/01.jpg", "/images/holiday-slideshow/2006_Holiday_Party/02.jpg", "/images/holiday-slideshow/2006_Holiday_Party/03.jpg"], durationMs: 10000 } },
+    { slide_type: "year", data: { year: "2009", caption: "Holiday memories, shared together.", photos: ["/images/holiday-slideshow/2009_Xmas_Party/01.jpg", "/images/holiday-slideshow/2009_Xmas_Party/02.jpg", "/images/holiday-slideshow/2009_Xmas_Party/03.jpg"], durationMs: 10000 } },
+    { slide_type: "year", data: { year: "2016", caption: "A decade of celebrations.", photos: ["/images/holiday-slideshow/2016_Holiday_Party/01.jpg", "/images/holiday-slideshow/2016_Holiday_Party/02.jpg", "/images/holiday-slideshow/2016_Holiday_Party/03.jpg"], durationMs: 10000 } },
+    { slide_type: "year", data: { year: "2017", caption: "Together we shine.", photos: ["/images/holiday-slideshow/2017_Holiday_Party/01.jpg", "/images/holiday-slideshow/2017_Holiday_Party/02.jpg", "/images/holiday-slideshow/2017_Holiday_Party/03.jpg"], durationMs: 10000 } },
+    { slide_type: "year", data: { year: "2025", caption: "Last year's celebration.", photos: ["/images/holiday-slideshow/2025_Holiday_Party/01.jpg", "/images/holiday-slideshow/2025_Holiday_Party/02.jpg", "/images/holiday-slideshow/2025_Holiday_Party/03.jpg"], durationMs: 10000 } },
+    { slide_type: "qr", data: { src: "/images/holiday-slideshow/donate-qr.png", heading: "Scan to Donate", subheading: "Every bicycle, every toy, and every dollar makes a difference.", durationMs: 10000 } },
+    { slide_type: "qr", data: { src: "/images/holiday-slideshow/donate-qr.png", heading: "Give the Gift\nof Joy", subheading: "Scan to donate — 100% goes directly to children in our community.", durationMs: 10000 } },
+  ];
+
+  const seedRows = seedSlides.map((s) => ({ ...s, sort_order: nextOrder++, is_draft: false }));
+  const { error: seedErr } = await supabase.from("slideshow_slides").insert(seedRows);
+  if (seedErr) console.error("   Seed failed:", seedErr.message);
+  else console.log(`   Seeded ${seedRows.length} title/year/QR slides`);
+
+  // 5. Create collage slides from curated photos
+  console.log("5. Creating collage slides...");
+  const collages = [];
   let photoIdx = 0;
 
-  for (let i = 0; i < TARGET_SLIDE_COUNT && photoIdx < selected.length; i++) {
-    /* WHY: Vary collage sizes (1-3 photos) for visual variety.
-       Weighted toward 3-photo collages since they look best on widescreen TVs. */
+  while (photoIdx < selected.length) {
+    /* WHY: Mix of 1 and 2 photos per slide — 321 curated photos, no repeats.
+       ~40% single photo (full bleed), ~60% two-photo collage. */
     const rand = Math.random();
-    const count = rand < 0.15 ? 1 : rand < 0.35 ? 2 : 3;
+    const count = rand < 0.4 ? 1 : 2;
     const photos = [];
 
     for (let j = 0; j < count && photoIdx < selected.length; j++) {
@@ -169,29 +168,27 @@ async function rebuild() {
       photoIdx++;
     }
 
-    slides.push({
-      slide_type: "photo", // WHY: DB CHECK constraint — collage stored as photo with photos[]
-      data: { photos },
+    collages.push({
+      slide_type: "photo",
+      data: { photos, durationMs: 4000 },
       sort_order: nextOrder++,
       is_draft: false,
     });
   }
 
-  // Insert in batches of 50
-  for (let i = 0; i < slides.length; i += 50) {
-    const batch = slides.slice(i, i + 50);
+  // Insert collages in batches of 50
+  for (let i = 0; i < collages.length; i += 50) {
+    const batch = collages.slice(i, i + 50);
     const { error } = await supabase.from("slideshow_slides").insert(batch);
-    if (error) {
-      console.error(`   Batch ${i / 50 + 1} failed:`, error.message);
-    }
-    if ((i + 50) % 100 === 0 || i + 50 >= slides.length) {
-      console.log(`   Inserted ${Math.min(i + 50, slides.length)}/${slides.length}`);
+    if (error) console.error(`   Batch ${i / 50 + 1} failed:`, error.message);
+    if ((i + 50) % 100 === 0 || i + 50 >= collages.length) {
+      console.log(`   Inserted ${Math.min(i + 50, collages.length)}/${collages.length}`);
     }
   }
 
-  const totalSlides = nonCollageCount + slides.length;
-  console.log(`\n✅ Done! ${totalSlides} total slides (${nonCollageCount} non-collage + ${slides.length} collages)`);
-  console.log(`   ${selected.length} photos in bulk/, 0 China photos`);
+  console.log(`\n✅ Rebuild done! ${seedRows.length + collages.length} total slides (${seedRows.length} seed + ${collages.length} collages)`);
+  console.log(`   ${selected.length} curated photos, 0 repeats`);
+  console.log("\n   Now run: node scripts/reorder-slideshow.mjs");
 }
 
 rebuild().catch(console.error);
