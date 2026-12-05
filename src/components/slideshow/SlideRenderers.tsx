@@ -298,8 +298,10 @@ export function CollageCard({ slide }: { slide: CollageSlide }) {
      in the upper portion of party photos). */
   const photos = slide.photos.filter(Boolean);
   const count = photos.length;
-  const imgClass = "absolute inset-0 w-full h-full object-cover";
-  const imgStyle = { objectPosition: "center 20%" };
+  /* WHY: object-contain prevents cropping (no more cut-off heads).
+     Photos sit fully within each grid cell; midnight navy fills gaps. */
+  const imgClass = "absolute inset-0 w-full h-full object-contain";
+  const imgStyle = {};
 
   if (count === 0) {
     return (

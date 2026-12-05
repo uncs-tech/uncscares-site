@@ -217,7 +217,14 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
 
   useEffect(() => {
     if (!shouldAutoAdvance) return;
-    const duration = slides[current]?.durationMs || DEFAULT_DURATION_MS;
+    /* WHY: Type-based defaults so collages linger longer (12s) for a
+       ~38-min loop. Per-slide durationMs in DB still overrides if set. */
+    const duration = slides[current]?.durationMs || (
+      slides[current]?.type === "collage" ? 12000 :
+      slides[current]?.type === "flyer" ? 20000 :
+      (slides[current]?.type === "title" || slides[current]?.type === "year" || slides[current]?.type === "qr") ? 10000 :
+      DEFAULT_DURATION_MS
+    );
     const timer = setTimeout(next, duration);
     return () => clearTimeout(timer);
   }, [shouldAutoAdvance, current, next, slides]);
