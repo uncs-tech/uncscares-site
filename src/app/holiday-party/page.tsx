@@ -27,17 +27,6 @@ const LEADER_TIMEOUT_MS = 15_000;
    the slideshow still runs at the party with this static set. */
 const FALLBACK_SLIDES: Slide[] = [
   {
-    type: "photo",
-    src: "/images/holiday-slideshow/Company_Team_Photos/01.jpg",
-    heading: "Welcome to\nA Winter Wonderland",
-    subheading: "UNCS 25th Anniversary Holiday Soirée",
-  },
-  {
-    type: "flyer",
-    src: "/images/holiday-slideshow/holiday-soiree-2026.jpg",
-    durationMs: 20000,
-  },
-  {
     type: "title",
     label: "UNCS Cares Foundation • Est. 2002",
     heading: "Happy Holidays",
