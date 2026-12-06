@@ -134,6 +134,43 @@ export default function GalleryPage() {
         </div>
       </div>
 
+      {/* Video Section */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div className="text-center mb-6">
+          <h2
+            className="font-bold mb-2"
+            style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(20px, 4vw, 32px)" }}
+          >
+            Event Video
+          </h2>
+          <div
+            className="w-12 h-0.5 mx-auto rounded-full"
+            style={{ background: `linear-gradient(90deg, transparent, ${C.glacierBlue}, transparent)` }}
+          />
+        </div>
+        <div
+          className="relative overflow-hidden rounded"
+          style={{ background: C.midnightNavy, borderRadius: "4px", aspectRatio: "16/9" }}
+        >
+          <video
+            src="/video/speech.mp4"
+            controls
+            playsInline
+            className="absolute inset-0 w-full h-full object-contain"
+          />
+        </div>
+        <div className="text-center mt-4">
+          <a
+            href="/video/speech.mp4"
+            download
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded border transition-colors"
+            style={{ color: C.slateBlue, borderColor: C.crystalSilver, fontFamily: "var(--font-montserrat)" }}
+          >
+            Download Video
+          </a>
+        </div>
+      </div>
+
       {/* Photo Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
