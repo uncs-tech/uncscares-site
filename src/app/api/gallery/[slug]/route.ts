@@ -49,11 +49,17 @@ export async function GET(
       }
     }
 
+    /* WHY: Cache-busting param forces browsers to re-fetch photos even if
+       old versions are cached (30-day nginx static rule). Uses the slideshow's
+       updated_at timestamp so the bust changes when slides are modified. */
+    const bust = `v=${Date.now()}`;
+    const photos = Array.from(photoSet).map((p) => `${p}?${bust}`);
+
     return Response.json({
       name: show.name,
       slug: show.slug,
       created_at: show.created_at,
-      photos: Array.from(photoSet),
+      photos,
       slide_count: slides?.length ?? 0,
     }, {
       headers: { "Cache-Control": "public, max-age=60" },

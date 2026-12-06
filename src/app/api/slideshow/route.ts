@@ -36,7 +36,18 @@ export async function GET(request: NextRequest) {
 
     if (error) throw error;
 
-    const slides = (data as SlideRow[]).map(rowToSlide);
+    /* WHY: Cache-busting on image URLs so browsers don't serve stale photos
+       after the bulk images were replaced on disk. */
+    const bust = `v=${Date.now()}`;
+    const slides = (data as SlideRow[]).map(rowToSlide).map((slide) => {
+      if ("src" in slide && typeof slide.src === "string" && slide.src) {
+        return { ...slide, src: `${slide.src}?${bust}` };
+      }
+      if ("photos" in slide && Array.isArray(slide.photos)) {
+        return { ...slide, photos: slide.photos.map((p: string) => p ? `${p}?${bust}` : p) };
+      }
+      return slide;
+    });
 
     return Response.json(slides, {
       headers: {
