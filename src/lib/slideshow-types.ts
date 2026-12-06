@@ -81,10 +81,19 @@ export const VALID_SLIDE_TYPES: SlideType[] = ["title", "photo", "year", "flyer"
 
 export const DEFAULT_DURATION_MS = 4000;
 
-/* ---------- Database row shape ---------- */
+/* ---------- Database row shapes ---------- */
+
+export interface SlideshowRow {
+  id: string;
+  name: string;
+  slug: string;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface SlideRow {
   id: string;
+  slideshow_id: string;
   sort_order: number;
   slide_type: SlideType;
   data: Record<string, unknown>;

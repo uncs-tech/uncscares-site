@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useMsal } from "@azure/msal-react";
 import {
   type SlideRow,
+  type SlideshowRow,
   type SlideType,
   type Slide,
   rowToSlide,
@@ -57,10 +58,196 @@ const SLIDE_TYPE_COLORS: Record<SlideType, string> = {
    still bulk-manage the full set. */
 const PAGE_SIZE = 50;
 
+/* ---------- Top-level page — slideshow picker + editor ---------- */
+
 export default function AdminSlideshowPage() {
   const { accounts } = useMsal();
   const userName = accounts[0]?.name || "Admin";
+  const [selectedSlideshow, setSelectedSlideshow] = useState<(SlideshowRow & { slide_count?: number }) | null>(null);
 
+  if (selectedSlideshow) {
+    return (
+      <SlideshowEditor
+        slideshow={selectedSlideshow}
+        userName={userName}
+        onBack={() => setSelectedSlideshow(null)}
+      />
+    );
+  }
+
+  return (
+    <SlideshowPicker
+      userName={userName}
+      onSelect={(s) => setSelectedSlideshow(s)}
+    />
+  );
+}
+
+/* ---------- Slideshow Picker ---------- */
+
+function SlideshowPicker({
+  userName,
+  onSelect,
+}: {
+  userName: string;
+  onSelect: (s: SlideshowRow & { slide_count?: number }) => void;
+}) {
+  const [slideshows, setSlideshows] = useState<(SlideshowRow & { slide_count?: number })[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [message, setMessage] = useState<{ text: string; type: "ok" | "err" } | null>(null);
+
+  const flash = (text: string, type: "ok" | "err" = "ok") => {
+    setMessage({ text, type });
+    setTimeout(() => setMessage(null), 3000);
+  };
+
+  const fetchSlideshows = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/slideshows");
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
+      setSlideshows(data);
+    } catch {
+      flash("Failed to load slideshows", "err");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchSlideshows(); }, [fetchSlideshows]);
+
+  async function createSlideshow() {
+    if (!newName.trim()) return;
+    setCreating(true);
+    try {
+      const res = await fetch("/api/admin/slideshows", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newName.trim() }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Failed to create");
+      }
+      const created = await res.json();
+      setSlideshows((prev) => [{ ...created, slide_count: 0 }, ...prev]);
+      setNewName("");
+      flash("Slideshow created");
+    } catch (err) {
+      flash(err instanceof Error ? err.message : "Failed to create slideshow", "err");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function deleteSlideshow(id: string, name: string) {
+    if (!confirm(`Delete "${name}" and ALL its slides? This cannot be undone.`)) return;
+    try {
+      const res = await fetch(`/api/admin/slideshows/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete");
+      setSlideshows((prev) => prev.filter((s) => s.id !== id));
+      flash("Slideshow deleted");
+    } catch {
+      flash("Failed to delete slideshow", "err");
+    }
+  }
+
+  return (
+    <div className="min-h-screen" style={{ background: "#f8fafc" }}>
+      <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between" style={{ background: C.deepBlue }}>
+        <div>
+          <h1 className="text-lg font-bold text-white">Slideshow Manager</h1>
+          <p className="text-xs text-white/60">{userName}</p>
+        </div>
+      </header>
+
+      {message && (
+        <div
+          className="fixed top-20 right-6 z-50 px-4 py-2 rounded text-sm font-medium text-white shadow-lg"
+          style={{ background: message.type === "ok" ? "#059669" : "#dc2626" }}
+        >
+          {message.text}
+        </div>
+      )}
+
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        {/* Create new slideshow */}
+        <div className="flex gap-3 mb-8">
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && createSlideshow()}
+            placeholder="New slideshow name..."
+            className="flex-1 px-4 py-3 text-sm border border-gray-200 rounded-lg"
+          />
+          <button
+            onClick={createSlideshow}
+            disabled={creating || !newName.trim()}
+            className="px-6 py-3 text-sm font-semibold rounded-lg text-white transition-colors disabled:opacity-50"
+            style={{ background: C.deepBlue }}
+          >
+            {creating ? "Creating..." : "Create Slideshow"}
+          </button>
+        </div>
+
+        {/* Slideshow list */}
+        {loading ? (
+          <div className="text-center py-20 text-gray-400 text-sm">Loading...</div>
+        ) : slideshows.length === 0 ? (
+          <div className="text-center py-20 text-gray-400 text-sm">No slideshows yet. Create one above.</div>
+        ) : (
+          <div className="grid gap-4">
+            {slideshows.map((show) => (
+              <div
+                key={show.id}
+                className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-6 py-4 hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer"
+                onClick={() => onSelect(show)}
+              >
+                <div>
+                  <h2 className="text-base font-semibold text-gray-800">{show.name}</h2>
+                  <p className="text-xs text-gray-400 mt-1">
+                    {show.slide_count ?? 0} slide{(show.slide_count ?? 0) !== 1 ? "s" : ""}
+                    {" · "}slug: {show.slug}
+                    {" · "}created {new Date(show.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onSelect(show); }}
+                    className="px-4 py-2 text-xs font-medium rounded border border-gray-200 text-gray-600 hover:bg-gray-50"
+                  >
+                    Edit Slides
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); deleteSlideshow(show.id, show.name); }}
+                    className="px-3 py-2 text-xs font-medium rounded border border-red-200 text-red-500 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Slide Editor (scoped to one slideshow) ---------- */
+
+function SlideshowEditor({
+  slideshow,
+  userName,
+  onBack,
+}: {
+  slideshow: SlideshowRow;
+  userName: string;
+  onBack: () => void;
+}) {
   const [slides, setSlides] = useState<SlideRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -79,7 +266,7 @@ export default function AdminSlideshowPage() {
 
   const fetchSlides = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/slideshow");
+      const res = await fetch(`/api/admin/slideshow?slideshow_id=${slideshow.id}`);
       if (!res.ok) throw new Error("Failed to fetch");
       const data = await res.json();
       setSlides(data);
@@ -88,7 +275,7 @@ export default function AdminSlideshowPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [slideshow.id]);
 
   useEffect(() => { fetchSlides(); }, [fetchSlides]);
 
@@ -111,7 +298,7 @@ export default function AdminSlideshowPage() {
       const res = await fetch("/api/admin/slideshow", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slide_type: type, data: defaults[type] }),
+        body: JSON.stringify({ slide_type: type, data: defaults[type], slideshow_id: slideshow.id }),
       });
       if (!res.ok) throw new Error("Failed to create");
       const created = await res.json();
@@ -211,7 +398,11 @@ export default function AdminSlideshowPage() {
     if (!confirm("Publish all slides? This makes them live on the public slideshow.")) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/slideshow/publish", { method: "POST" });
+      const res = await fetch("/api/admin/slideshow/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slideshow_id: slideshow.id }),
+      });
       if (!res.ok) throw new Error("Failed to publish");
       await fetchSlides();
       flash("All slides published");
@@ -258,9 +449,18 @@ export default function AdminSlideshowPage() {
     <div className="min-h-screen" style={{ background: "#f8fafc" }}>
       {/* Header */}
       <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between" style={{ background: C.deepBlue }}>
-        <div>
-          <h1 className="text-lg font-bold text-white">Slideshow Editor</h1>
-          <p className="text-xs text-white/60">{userName}</p>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onBack}
+            className="text-white/60 hover:text-white transition-colors text-sm"
+          >
+            ← Slideshows
+          </button>
+          <span className="text-white/30">/</span>
+          <div>
+            <h1 className="text-lg font-bold text-white">{slideshow.name}</h1>
+            <p className="text-xs text-white/60">{userName}</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <button

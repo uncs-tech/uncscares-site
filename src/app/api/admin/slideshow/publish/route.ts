@@ -21,13 +21,19 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const body = await request.json().catch(() => ({}));
+    const slideshowId = body.slideshow_id;
+
     const supabase = getSupabase();
 
-    const { error, count } = await supabase
+    let query = supabase
       .from("slideshow_slides")
       .update({ is_draft: false, updated_at: new Date().toISOString() })
-      .eq("is_draft", true)
-      .select("id");
+      .eq("is_draft", true);
+
+    if (slideshowId) query = query.eq("slideshow_id", slideshowId);
+
+    const { error, count } = await query.select("id");
 
     if (error) throw error;
 

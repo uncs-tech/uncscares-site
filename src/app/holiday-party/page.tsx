@@ -88,6 +88,10 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
   const isSyncEnabled = mode === "leader" || mode === "follower";
   const isLeader = mode === "leader";
 
+  /* WHY: ?show=<slug> selects which slideshow to display.
+     Defaults to holiday-party-2026 for backward compatibility. */
+  const showSlug = searchParams.get("show") || "holiday-party-2026";
+
   const [slides, setSlides] = useState<Slide[]>([]);
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -102,7 +106,7 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
   /* ---------- Fetch slides ---------- */
   const fetchSlides = useCallback(async () => {
     try {
-      const res = await fetch(`/api/slideshow?_t=${Date.now()}`);
+      const res = await fetch(`/api/slideshow?slug=${showSlug}&_t=${Date.now()}`);
       if (!res.ok) throw new Error(String(res.status));
       const data: Slide[] = await res.json();
       if (data.length > 0) {
@@ -113,7 +117,7 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showSlug]);
 
   /* Initial fetch */
   useEffect(() => { fetchSlides(); }, [fetchSlides]);
@@ -164,7 +168,7 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
   const broadcastIndex = useCallback(async (index: number) => {
     if (!isSyncEnabled || !isLeader) return;
     try {
-      await fetch("/api/slideshow/sync", {
+      await fetch(`/api/slideshow/sync?slug=${showSlug}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ index, total: slidesRef.current.length }),
@@ -172,7 +176,7 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
     } catch {
       /* Silent fail — followers will revert to standalone after timeout */
     }
-  }, [isSyncEnabled, isLeader]);
+  }, [isSyncEnabled, isLeader, showSlug]);
 
   /* Leader broadcasts whenever current changes */
   useEffect(() => {
@@ -187,7 +191,7 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
 
     const poll = async () => {
       try {
-        const res = await fetch(`/api/slideshow/sync?_t=${Date.now()}`);
+        const res = await fetch(`/api/slideshow/sync?slug=${showSlug}&_t=${Date.now()}`);
         if (!res.ok) return;
         const state = await res.json();
 
@@ -205,7 +209,7 @@ function HolidayPartySlideshow({ forceMode }: { forceMode?: SlideshowMode }) {
     poll();
     const interval = setInterval(poll, SYNC_POLL_MS);
     return () => clearInterval(interval);
-  }, [isSyncEnabled, isLeader]);
+  }, [isSyncEnabled, isLeader, showSlug]);
 
   /* ---------- Auto-advance timer ---------- */
   /* WHY: Leader always auto-advances. Standalone always auto-advances.

@@ -24,10 +24,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const slideshowId = request.nextUrl.searchParams.get("slideshow_id");
+    if (!slideshowId) {
+      return Response.json({ error: "slideshow_id is required" }, { status: 400 });
+    }
+
     const supabase = getSupabase();
     const { data, error } = await supabase
       .from("slideshow_slides")
       .select("*")
+      .eq("slideshow_id", slideshowId)
       .order("sort_order", { ascending: true });
 
     if (error) throw error;
@@ -50,10 +56,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { slide_type, data, is_draft = true } = body;
+    const { slide_type, data, is_draft = true, slideshow_id } = body;
 
-    if (!slide_type || !data) {
-      return Response.json({ error: "slide_type and data are required" }, { status: 400 });
+    if (!slide_type || !data || !slideshow_id) {
+      return Response.json({ error: "slide_type, data, and slideshow_id are required" }, { status: 400 });
     }
 
     /* WHY: DB CHECK constraint only allows these 5 values. Collage slides
@@ -67,10 +73,11 @@ export async function POST(request: NextRequest) {
 
     const supabase = getSupabase();
 
-    // Get max sort_order to append at end
+    // Get max sort_order within this slideshow to append at end
     const { data: maxRow } = await supabase
       .from("slideshow_slides")
       .select("sort_order")
+      .eq("slideshow_id", slideshow_id)
       .order("sort_order", { ascending: false })
       .limit(1)
       .single();
@@ -79,7 +86,7 @@ export async function POST(request: NextRequest) {
 
     const { data: created, error } = await supabase
       .from("slideshow_slides")
-      .insert({ slide_type: dbType, data, is_draft, sort_order: nextOrder })
+      .insert({ slide_type: dbType, data, is_draft, sort_order: nextOrder, slideshow_id })
       .select()
       .single();
 
