@@ -116,14 +116,6 @@ export default function GalleryPage() {
           >
             Watch Slideshow
           </a>
-          <a
-            href="/video/speech.mp4"
-            download
-            className="px-6 py-3 text-sm font-semibold uppercase tracking-wider rounded transition-colors border"
-            style={{ color: "white", borderColor: "rgba(255,255,255,0.3)", fontFamily: "var(--font-montserrat)" }}
-          >
-            Download Video
-          </a>
           <button
             onClick={handleShare}
             className="px-6 py-3 text-sm font-semibold uppercase tracking-wider rounded transition-colors border"
