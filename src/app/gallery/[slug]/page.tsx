@@ -106,7 +106,9 @@ export default function GalleryPage() {
           className="font-medium mb-8"
           style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(16px, 2.5vw, 22px)" }}
         >
-          {gallery.photos.length} photos from the event
+          {gallery.photos.length > 0
+            ? `${gallery.photos.length} photos from the event`
+            : "Event photos coming soon"}
         </p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
           <a
@@ -126,8 +128,8 @@ export default function GalleryPage() {
         </div>
       </div>
 
-      {/* Video Section */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+      {/* Video Section — only show when gallery has photos (event has happened) */}
+      {gallery.photos.length > 0 && <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="text-center mb-6">
           <h2
             className="font-bold mb-2"
@@ -161,38 +163,72 @@ export default function GalleryPage() {
             Download Video
           </a>
         </div>
-      </div>
+      </div>}
 
-      {/* Photo Grid */}
+      {/* Photo Grid or Empty State */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {gallery.photos.map((src, i) => (
-            <div
-              key={i}
-              className="group relative aspect-square overflow-hidden rounded cursor-pointer"
-              style={{ background: C.midnightNavy, borderRadius: "4px" }}
-              onClick={() => setLightbox(i)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt={`Event photo ${i + 1}`}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              {/* Hover overlay with download button */}
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-between p-3 opacity-0 group-hover:opacity-100">
-                <button
-                  onClick={(e) => { e.stopPropagation(); downloadPhoto(src); }}
-                  className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white rounded"
-                  style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }}
-                >
-                  Download
-                </button>
+        {gallery.photos.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            {gallery.photos.map((src, i) => (
+              <div
+                key={i}
+                className="group relative aspect-square overflow-hidden rounded cursor-pointer"
+                style={{ background: C.midnightNavy, borderRadius: "4px" }}
+                onClick={() => setLightbox(i)}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt={`Event photo ${i + 1}`}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                {/* Hover overlay with download button */}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-between p-3 opacity-0 group-hover:opacity-100">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); downloadPhoto(src); }}
+                    className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white rounded"
+                    style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }}
+                  >
+                    Download
+                  </button>
+                </div>
               </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 sm:py-24">
+            <div
+              className="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
+              style={{ background: C.iceBlue }}
+            >
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={C.divaBlue} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
             </div>
-          ))}
-        </div>
+            <h2
+              className="font-bold mb-3"
+              style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(20px, 4vw, 28px)" }}
+            >
+              Photos Coming Soon
+            </h2>
+            <p
+              className="mb-8 max-w-md mx-auto"
+              style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)", fontSize: "16px" }}
+            >
+              Event photos will be available here after the party. In the meantime, check out the slideshow!
+            </p>
+            <a
+              href={`/holiday-party?show=${gallery.slug}`}
+              className="inline-block px-8 py-3 text-sm font-semibold uppercase tracking-wider text-white rounded transition-colors"
+              style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)" }}
+            >
+              Watch Slideshow
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Lightbox */}

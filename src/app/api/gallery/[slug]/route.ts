@@ -25,42 +25,28 @@ export async function GET(
       return Response.json({ error: "Gallery not found" }, { status: 404 });
     }
 
-    /* Get all published slides for this slideshow */
-    const { data: slides, error } = await supabase
-      .from("slideshow_slides")
-      .select("slide_type, data")
+    /* WHY: Gallery photos come from actual event photos uploaded to a
+       dedicated gallery_photos table — NOT from slideshow slides. The
+       slideshow is a curated presentation; the gallery is for guests to
+       browse and download real event photos. Until event photos are
+       uploaded, this returns an empty array. */
+    const { data: galleryPhotos, error } = await supabase
+      .from("gallery_photos")
+      .select("url")
       .eq("slideshow_id", show.id)
-      .eq("is_draft", false)
       .order("sort_order", { ascending: true });
 
-    if (error) throw error;
-
-    /* Extract all unique photo URLs from slides */
-    const photoSet = new Set<string>();
-    for (const slide of slides || []) {
-      const d = slide.data as Record<string, unknown>;
-      if (typeof d.src === "string" && d.src && !d.src.includes("qr")) {
-        photoSet.add(d.src);
-      }
-      if (Array.isArray(d.photos)) {
-        for (const p of d.photos) {
-          if (typeof p === "string" && p) photoSet.add(p);
-        }
-      }
-    }
-
-    /* WHY: Cache-busting param forces browsers to re-fetch photos even if
-       old versions are cached (30-day nginx static rule). Uses the slideshow's
-       updated_at timestamp so the bust changes when slides are modified. */
-    const bust = `v=${Date.now()}`;
-    const photos = Array.from(photoSet).map((p) => `${p}?${bust}`);
+    /* WHY: If gallery_photos table doesn't exist yet, return empty gracefully */
+    const photos = (error || !galleryPhotos)
+      ? []
+      : galleryPhotos.map((p) => p.url);
 
     return Response.json({
       name: show.name,
       slug: show.slug,
       created_at: show.created_at,
       photos,
-      slide_count: slides?.length ?? 0,
+      slide_count: 0,
     }, {
       headers: { "Cache-Control": "public, max-age=60" },
     });
