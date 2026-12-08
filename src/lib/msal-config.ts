@@ -11,8 +11,11 @@ export const msalConfig: Configuration = {
     authority: `https://login.microsoftonline.com/${TENANT_ID}`,
     // WHY: Must point to a path served by Next.js (not nginx static HTML).
     // The root "/" is static HTML with no MSAL JS to handle the callback.
-    // All /reports/* routes are proxied to Next.js via nginx ^~ rule.
-    redirectUri: typeof window !== 'undefined' ? window.location.origin + '/reports/2026' : '',
+    // /reports/* and /admin/* routes are proxied to Next.js via nginx ^~ rules.
+    // Use the current page path so auth redirects back to where the user started.
+    redirectUri: typeof window !== 'undefined'
+      ? window.location.origin + window.location.pathname
+      : '',
   },
   cache: {
     cacheLocation: 'sessionStorage',
