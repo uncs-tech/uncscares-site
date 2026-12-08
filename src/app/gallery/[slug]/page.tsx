@@ -114,16 +114,6 @@ export default function GalleryPage() {
             : "Event photos coming soon"}
         </p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
-          {/* WHY: uncsRed is Emma's designated donate accent color */}
-          <a
-            href="https://donate.stripe.com/5kQ5kDgKW6Yu2Ua8jBaEE01"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-6 py-3 font-semibold uppercase tracking-wider text-white transition-colors"
-            style={{ background: C.uncsRed, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
-          >
-            There&apos;s Still Time to Donate
-          </a>
           <a
             href={`/holiday-party?show=${gallery.slug}`}
             className="px-6 py-3 font-semibold uppercase tracking-wider text-white transition-colors"
@@ -138,6 +128,18 @@ export default function GalleryPage() {
           >
             {copied ? "Link Copied!" : "Share Slideshow"}
           </button>
+        </div>
+        <div className="flex justify-center mt-4">
+          {/* WHY: uncsRed is Emma's designated donate accent color */}
+          <a
+            href="https://donate.stripe.com/5kQ5kDgKW6Yu2Ua8jBaEE01"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-3 font-semibold uppercase tracking-wider text-white transition-colors"
+            style={{ background: C.uncsRed, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
+          >
+            There&apos;s Still Time to Donate
+          </a>
         </div>
       </div>
 
