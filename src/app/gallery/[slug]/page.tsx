@@ -128,8 +128,8 @@ export default function GalleryPage() {
         </div>
       </div>
 
-      {/* Video Section — only show when gallery has photos (event has happened) */}
-      {gallery.photos.length > 0 && <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+      {/* Video Section — always visible; event video exists independent of photo uploads */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="text-center mb-6">
           <h2
             className="font-bold mb-2"
@@ -163,7 +163,7 @@ export default function GalleryPage() {
             Download Video
           </a>
         </div>
-      </div>}
+      </div>
 
       {/* Photo Grid or Empty State */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">

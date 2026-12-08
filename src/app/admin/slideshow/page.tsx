@@ -64,13 +64,25 @@ export default function AdminSlideshowPage() {
   const { accounts } = useMsal();
   const userName = accounts[0]?.name || "Admin";
   const [selectedSlideshow, setSelectedSlideshow] = useState<(SlideshowRow & { slide_count?: number }) | null>(null);
+  const [viewMode, setViewMode] = useState<"slides" | "gallery">("slides");
 
   if (selectedSlideshow) {
+    if (viewMode === "gallery") {
+      return (
+        <GalleryEditor
+          slideshow={selectedSlideshow}
+          userName={userName}
+          onBack={() => { setSelectedSlideshow(null); setViewMode("slides"); }}
+          onSwitchToSlides={() => setViewMode("slides")}
+        />
+      );
+    }
     return (
       <SlideshowEditor
         slideshow={selectedSlideshow}
         userName={userName}
-        onBack={() => setSelectedSlideshow(null)}
+        onBack={() => { setSelectedSlideshow(null); setViewMode("slides"); }}
+        onSwitchToGallery={() => setViewMode("gallery")}
       />
     );
   }
@@ -79,6 +91,7 @@ export default function AdminSlideshowPage() {
     <SlideshowPicker
       userName={userName}
       onSelect={(s) => setSelectedSlideshow(s)}
+      onSelectGallery={(s) => { setSelectedSlideshow(s); setViewMode("gallery"); }}
     />
   );
 }
@@ -88,9 +101,11 @@ export default function AdminSlideshowPage() {
 function SlideshowPicker({
   userName,
   onSelect,
+  onSelectGallery,
 }: {
   userName: string;
   onSelect: (s: SlideshowRow & { slide_count?: number }) => void;
+  onSelectGallery: (s: SlideshowRow & { slide_count?: number }) => void;
 }) {
   const [slideshows, setSlideshows] = useState<(SlideshowRow & { slide_count?: number })[]>([]);
   const [loading, setLoading] = useState(true);
@@ -222,6 +237,12 @@ function SlideshowPicker({
                     Edit Slides
                   </button>
                   <button
+                    onClick={(e) => { e.stopPropagation(); onSelectGallery(show); }}
+                    className="px-4 py-2 text-xs font-medium rounded border border-teal-200 text-teal-600 hover:bg-teal-50"
+                  >
+                    Gallery Photos
+                  </button>
+                  <button
                     onClick={(e) => { e.stopPropagation(); deleteSlideshow(show.id, show.name); }}
                     className="px-3 py-2 text-xs font-medium rounded border border-red-200 text-red-500 hover:bg-red-50"
                   >
@@ -243,10 +264,12 @@ function SlideshowEditor({
   slideshow,
   userName,
   onBack,
+  onSwitchToGallery,
 }: {
   slideshow: SlideshowRow;
   userName: string;
   onBack: () => void;
+  onSwitchToGallery: () => void;
 }) {
   const [slides, setSlides] = useState<SlideRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -463,6 +486,12 @@ function SlideshowEditor({
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <button
+            onClick={onSwitchToGallery}
+            className="px-4 py-2 text-sm font-medium rounded border border-teal-400/50 text-teal-200 hover:bg-teal-500/20 transition-colors"
+          >
+            Gallery Photos
+          </button>
           <button
             onClick={() => setPreviewMode(true)}
             className="px-4 py-2 text-sm font-medium rounded border border-white/30 text-white hover:bg-white/10 transition-colors"
@@ -1174,6 +1203,281 @@ function SlideshowPreview({ slides, onClose }: { slides: Slide[]; onClose: () =>
       <div className="absolute bottom-6 left-8 z-50 text-sm font-medium tracking-wider" style={{ color: C.silverText }}>
         {isPaused ? "PAUSED" : "PREVIEW"} &bull; Press ESC to exit
       </div>
+    </div>
+  );
+}
+
+/* ---------- Gallery Photo Editor ---------- */
+
+interface GalleryPhoto {
+  id: string;
+  slideshow_id: string;
+  url: string;
+  caption: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+function GalleryEditor({
+  slideshow,
+  userName,
+  onBack,
+  onSwitchToSlides,
+}: {
+  slideshow: SlideshowRow;
+  userName: string;
+  onBack: () => void;
+  onSwitchToSlides: () => void;
+}) {
+  const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [message, setMessage] = useState<{ text: string; type: "ok" | "err" } | null>(null);
+
+  const flash = (text: string, type: "ok" | "err" = "ok") => {
+    setMessage({ text, type });
+    setTimeout(() => setMessage(null), 3000);
+  };
+
+  const fetchPhotos = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/admin/gallery?slideshow_id=${slideshow.id}`);
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
+      setPhotos(data);
+    } catch {
+      flash("Failed to load gallery photos", "err");
+    } finally {
+      setLoading(false);
+    }
+  }, [slideshow.id]);
+
+  useEffect(() => { fetchPhotos(); }, [fetchPhotos]);
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function selectAll() {
+    if (selected.size === photos.length) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(photos.map((p) => p.id)));
+    }
+  }
+
+  async function deleteSelected() {
+    if (selected.size === 0) return;
+    if (!confirm(`Delete ${selected.size} photo${selected.size > 1 ? "s" : ""}? This cannot be undone.`)) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/gallery", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: Array.from(selected) }),
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      const result = await res.json();
+      setPhotos((prev) => prev.filter((p) => !selected.has(p.id)));
+      setSelected(new Set());
+      flash(`Deleted ${result.deleted} photo${result.deleted > 1 ? "s" : ""}`);
+    } catch {
+      flash("Failed to delete photos", "err");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /* Keyboard navigation for lightbox */
+  useEffect(() => {
+    if (lightbox === null) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setLightbox(null);
+      if (e.key === "ArrowRight") setLightbox((p) => p !== null ? (p + 1) % photos.length : null);
+      if (e.key === "ArrowLeft") setLightbox((p) => p !== null ? (p - 1 + photos.length) % photos.length : null);
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [lightbox, photos.length]);
+
+  return (
+    <div className="min-h-screen" style={{ background: "#f8fafc" }}>
+      {/* Header */}
+      <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between" style={{ background: C.deepBlue }}>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onBack}
+            className="text-white/60 hover:text-white transition-colors text-sm"
+          >
+            &larr; Slideshows
+          </button>
+          <span className="text-white/30">/</span>
+          <div>
+            <h1 className="text-lg font-bold text-white">Gallery Photos</h1>
+            <p className="text-xs text-white/60">{slideshow.name} &middot; {userName}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onSwitchToSlides}
+            className="px-4 py-2 text-sm font-medium rounded border border-white/30 text-white hover:bg-white/10 transition-colors"
+          >
+            Edit Slides
+          </button>
+          <a
+            href={`/gallery/${slideshow.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 text-sm font-medium rounded border border-white/30 text-white hover:bg-white/10 transition-colors"
+          >
+            View Gallery
+          </a>
+        </div>
+      </header>
+
+      {/* Flash message */}
+      {message && (
+        <div
+          className="fixed top-20 right-6 z-50 px-4 py-2 rounded text-sm font-medium text-white shadow-lg"
+          style={{ background: message.type === "ok" ? "#059669" : "#dc2626" }}
+        >
+          {message.text}
+        </div>
+      )}
+
+      {/* Toolbar */}
+      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <p className="text-sm font-medium text-gray-600">
+            {photos.length} photo{photos.length !== 1 ? "s" : ""}
+          </p>
+          {photos.length > 0 && (
+            <button
+              onClick={selectAll}
+              className="text-xs font-medium text-blue-600 hover:text-blue-800"
+            >
+              {selected.size === photos.length ? "Deselect All" : "Select All"}
+            </button>
+          )}
+        </div>
+        {selected.size > 0 && (
+          <button
+            onClick={deleteSelected}
+            disabled={saving}
+            className="px-4 py-2 text-xs font-semibold rounded border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50"
+          >
+            {saving ? "Deleting..." : `Delete ${selected.size} Selected`}
+          </button>
+        )}
+      </div>
+
+      {/* Photo Grid */}
+      <div className="max-w-7xl mx-auto px-6 pb-12">
+        {loading ? (
+          <div className="text-center py-20 text-gray-400 text-sm">Loading...</div>
+        ) : photos.length === 0 ? (
+          <div className="text-center py-20 text-gray-400 text-sm">
+            No gallery photos uploaded yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+            {photos.map((photo, i) => (
+              <div
+                key={photo.id}
+                className="group relative aspect-square overflow-hidden rounded cursor-pointer border-2 transition-all"
+                style={{
+                  borderColor: selected.has(photo.id) ? C.brightBlue : "transparent",
+                  background: "#0a1628",
+                  borderRadius: "4px",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photo.url}
+                  alt={`Photo ${i + 1}`}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  onClick={() => setLightbox(i)}
+                />
+
+                {/* Select checkbox */}
+                <div
+                  className="absolute top-2 left-2 z-10"
+                  onClick={(e) => { e.stopPropagation(); toggleSelect(photo.id); }}
+                >
+                  <div
+                    className="w-6 h-6 rounded border-2 flex items-center justify-center transition-colors cursor-pointer"
+                    style={{
+                      borderColor: selected.has(photo.id) ? C.brightBlue : "rgba(255,255,255,0.5)",
+                      background: selected.has(photo.id) ? C.brightBlue : "rgba(0,0,0,0.3)",
+                    }}
+                  >
+                    {selected.has(photo.id) && (
+                      <span className="text-white text-xs font-bold">&#10003;</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Sort order badge */}
+                <div className="absolute top-2 right-2 z-10 px-1.5 py-0.5 rounded text-[10px] font-bold text-white/70" style={{ background: "rgba(0,0,0,0.5)" }}>
+                  {photo.sort_order}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Lightbox */}
+      {lightbox !== null && photos[lightbox] && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center"
+          style={{ background: "rgba(8,15,48,0.95)" }}
+          onClick={() => setLightbox(null)}
+        >
+          <button
+            className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full flex items-center justify-center text-white/60 hover:text-white text-2xl"
+            style={{ background: "rgba(255,255,255,0.1)" }}
+            onClick={() => setLightbox(null)}
+          >
+            &times;
+          </button>
+          <button
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full flex items-center justify-center text-white/60 hover:text-white text-xl"
+            style={{ background: "rgba(255,255,255,0.1)" }}
+            onClick={(e) => { e.stopPropagation(); setLightbox((lightbox - 1 + photos.length) % photos.length); }}
+          >
+            &#8249;
+          </button>
+          <button
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full flex items-center justify-center text-white/60 hover:text-white text-xl"
+            style={{ background: "rgba(255,255,255,0.1)" }}
+            onClick={(e) => { e.stopPropagation(); setLightbox((lightbox + 1) % photos.length); }}
+          >
+            &#8250;
+          </button>
+          <div className="max-w-[90vw] max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photos[lightbox].url}
+              alt={`Photo ${lightbox + 1}`}
+              className="max-w-full max-h-[85vh] object-contain"
+            />
+          </div>
+          <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center gap-6 z-10">
+            <span className="text-sm font-medium tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>
+              {lightbox + 1} / {photos.length}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
