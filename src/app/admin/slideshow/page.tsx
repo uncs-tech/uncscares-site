@@ -486,6 +486,14 @@ function SlideshowEditor({
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <a
+            href={`/gallery/${slideshow.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 text-sm font-medium rounded border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/20 transition-colors"
+          >
+            View Gallery
+          </a>
           <button
             onClick={onSwitchToGallery}
             className="px-4 py-2 text-sm font-medium rounded border border-teal-400/50 text-teal-200 hover:bg-teal-500/20 transition-colors"
