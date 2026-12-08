@@ -103,15 +103,43 @@ export default function GalleryPage() {
           className="font-bold leading-[1.1] text-white mb-4"
           style={{ fontFamily: "var(--font-cinzel)", fontSize: "clamp(28px, 6vw, 56px)" }}
         >
-          {gallery.name}
+          Thank You
         </h1>
+        <div
+          className="w-12 h-0.5 mx-auto rounded-full mb-6"
+          style={{ background: `linear-gradient(90deg, transparent, ${C.glacierBlue}, transparent)` }}
+        />
+        <div className="max-w-2xl mx-auto mb-8">
+          <p
+            className="leading-relaxed mb-4"
+            style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(15px, 2vw, 18px)" }}
+          >
+            This year&apos;s Annual Holiday Bicycle &amp; Toy Drive was made possible by the
+            generosity of our donors, volunteers, and the entire UNCS family. Because of you,
+            children and families in our community will experience the joy of the holiday season
+            with new bicycles, toys, and the knowledge that someone cares.
+          </p>
+          <p
+            className="leading-relaxed mb-4"
+            style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(15px, 2vw, 18px)" }}
+          >
+            A special thank you to our partners at the University of Central Florida
+            for hosting this incredible evening and to every person who gave their time,
+            their resources, and their heart to make it happen.
+          </p>
+          <p
+            className="leading-relaxed"
+            style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(15px, 2vw, 18px)" }}
+          >
+            The drive isn&apos;t over yet. If these photos inspire you, there&apos;s still time
+            to make a difference.
+          </p>
+        </div>
         <p
-          className="font-medium mb-8"
-          style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(16px, 2.5vw, 22px)" }}
+          className="italic mb-8"
+          style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "14px", opacity: 0.7 }}
         >
-          {gallery.photos.length > 0
-            ? `${gallery.photos.length} photos from the event`
-            : "Event photos coming soon"}
+          With gratitude, The UNCS Cares Foundation
         </p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
           <a
@@ -258,72 +286,6 @@ export default function GalleryPage() {
           </div>
         )}
       </div>
-
-      {/* Thank You Note */}
-      {gallery.photos.length > 0 && (
-        <div
-          className="relative py-16 sm:py-24 px-6"
-          style={{ background: `linear-gradient(180deg, ${C.iceBlue} 0%, ${C.snowWhite} 100%)` }}
-        >
-          <div className="max-w-2xl mx-auto text-center">
-            <p
-              className="uppercase tracking-[0.5em] font-medium mb-6"
-              style={{ color: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "11px" }}
-            >
-              From Our Hearts to Yours
-            </p>
-            <h2
-              className="font-bold mb-6"
-              style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(24px, 5vw, 40px)" }}
-            >
-              Thank You
-            </h2>
-            <div
-              className="w-12 h-0.5 mx-auto rounded-full mb-8"
-              style={{ background: `linear-gradient(90deg, transparent, ${C.glacierBlue}, transparent)` }}
-            />
-            <p
-              className="leading-relaxed mb-6"
-              style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(16px, 2vw, 20px)" }}
-            >
-              This year&apos;s Annual Holiday Bicycle &amp; Toy Drive was made possible by the
-              generosity of our donors, volunteers, and the entire UNCS family. Because of you,
-              children and families in our community will experience the joy of the holiday season
-              with new bicycles, toys, and the knowledge that someone cares.
-            </p>
-            <p
-              className="leading-relaxed mb-6"
-              style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(16px, 2vw, 20px)" }}
-            >
-              A special thank you to our partners at the University of Central Florida
-              for hosting this incredible evening and to every person who gave their time,
-              their resources, and their heart to make it happen.
-            </p>
-            <p
-              className="leading-relaxed mb-10"
-              style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(16px, 2vw, 20px)" }}
-            >
-              The drive isn&apos;t over yet. If these photos inspire you, there&apos;s still time
-              to make a difference.
-            </p>
-            <a
-              href="https://donate.stripe.com/5kQ5kDgKW6Yu2Ua8jBaEE01"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block px-8 py-3 font-semibold uppercase tracking-wider transition-colors"
-              style={{ background: C.crystalSilver, color: C.royalNavy, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
-            >
-              Donate Today
-            </a>
-            <p
-              className="mt-10 italic"
-              style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "14px" }}
-            >
-              With gratitude,<br />The UNCS Cares Foundation
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Lightbox */}
       {lightbox !== null && (
