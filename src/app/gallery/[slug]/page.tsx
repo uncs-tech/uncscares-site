@@ -69,7 +69,10 @@ export default function GalleryPage() {
         <div className="text-center">
           <div className="w-10 h-10 border-4 rounded-full animate-spin mx-auto mb-4"
             style={{ borderColor: C.crystalSilver, borderTopColor: C.divaBlue }} />
-          <p className="text-sm uppercase tracking-[0.3em]" style={{ color: C.slateBlue }}>Loading Gallery</p>
+          <p className="uppercase tracking-[0.3em] font-medium"
+            style={{ color: C.slateBlue, fontFamily: "var(--font-montserrat)", fontSize: "11px" }}>
+            Loading Gallery
+          </p>
         </div>
       </div>
     );
@@ -78,7 +81,7 @@ export default function GalleryPage() {
   if (!gallery) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: C.snowWhite }}>
-        <p style={{ color: C.slateBlue }}>Gallery not found.</p>
+        <p style={{ color: C.slateBlue, fontFamily: "var(--font-playfair)" }}>Gallery not found.</p>
       </div>
     );
   }
@@ -111,26 +114,27 @@ export default function GalleryPage() {
             : "Event photos coming soon"}
         </p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
+          {/* WHY: uncsRed is Emma's designated donate accent color */}
           <a
             href="https://donate.stripe.com/5kQ5kDgKW6Yu2Ua8jBaEE01"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white rounded transition-colors"
-            style={{ background: "#059669", fontFamily: "var(--font-montserrat)" }}
+            className="px-6 py-3 font-semibold uppercase tracking-wider text-white transition-colors"
+            style={{ background: C.uncsRed, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
           >
             There&apos;s Still Time to Donate
           </a>
           <a
             href={`/holiday-party?show=${gallery.slug}`}
-            className="px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white rounded transition-colors"
-            style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)" }}
+            className="px-6 py-3 font-semibold uppercase tracking-wider text-white transition-colors"
+            style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
           >
             Watch Slideshow
           </a>
           <button
             onClick={handleShare}
-            className="px-6 py-3 text-sm font-semibold uppercase tracking-wider rounded transition-colors border"
-            style={{ color: "white", borderColor: "rgba(255,255,255,0.3)", fontFamily: "var(--font-montserrat)" }}
+            className="px-6 py-3 font-semibold uppercase tracking-wider transition-colors border"
+            style={{ color: "white", borderColor: C.glacierBlue, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
           >
             {copied ? "Link Copied!" : "Share Gallery"}
           </button>
@@ -152,7 +156,7 @@ export default function GalleryPage() {
           />
         </div>
         <div
-          className="relative overflow-hidden rounded"
+          className="relative overflow-hidden"
           style={{ background: C.midnightNavy, borderRadius: "4px", aspectRatio: "16/9" }}
         >
           <video
@@ -166,8 +170,8 @@ export default function GalleryPage() {
           <a
             href="/video/speech.mp4"
             download
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded border transition-colors"
-            style={{ color: C.slateBlue, borderColor: C.crystalSilver, fontFamily: "var(--font-montserrat)" }}
+            className="inline-flex items-center gap-2 px-4 py-2 font-semibold uppercase tracking-wider border transition-colors"
+            style={{ color: C.slateBlue, borderColor: C.crystalSilver, fontFamily: "var(--font-montserrat)", fontSize: "11px", borderRadius: "2px" }}
           >
             Download Video
           </a>
@@ -177,34 +181,48 @@ export default function GalleryPage() {
       {/* Photo Grid or Empty State */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         {gallery.photos.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {gallery.photos.map((src, i) => (
-              <div
-                key={i}
-                className="group relative aspect-square overflow-hidden rounded cursor-pointer"
-                style={{ background: C.midnightNavy, borderRadius: "4px" }}
-                onClick={() => setLightbox(i)}
+          <>
+            <div className="text-center mb-8">
+              <h2
+                className="font-bold mb-2"
+                style={{ color: C.royalNavy, fontFamily: "var(--font-cinzel)", fontSize: "clamp(20px, 4vw, 32px)" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={src}
-                  alt={`Event photo ${i + 1}`}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                {/* Hover overlay with download button */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-between p-3 opacity-0 group-hover:opacity-100">
-                  <button
-                    onClick={(e) => { e.stopPropagation(); downloadPhoto(src); }}
-                    className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white rounded"
-                    style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }}
-                  >
-                    Download
-                  </button>
+                Event Photos
+              </h2>
+              <div
+                className="w-12 h-0.5 mx-auto rounded-full"
+                style={{ background: `linear-gradient(90deg, transparent, ${C.glacierBlue}, transparent)` }}
+              />
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {gallery.photos.map((src, i) => (
+                <div
+                  key={i}
+                  className="group relative aspect-square overflow-hidden cursor-pointer"
+                  style={{ background: C.midnightNavy, borderRadius: "4px" }}
+                  onClick={() => setLightbox(i)}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={src}
+                    alt={`Event photo ${i + 1}`}
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  {/* Hover overlay with download button */}
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-between p-3 opacity-0 group-hover:opacity-100">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); downloadPhoto(src); }}
+                      className="px-3 py-1.5 font-semibold uppercase tracking-wider text-white"
+                      style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", fontFamily: "var(--font-montserrat)", fontSize: "10px", borderRadius: "2px" }}
+                    >
+                      Download
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </>
         ) : (
           <div className="text-center py-16 sm:py-24">
             <div
@@ -231,8 +249,8 @@ export default function GalleryPage() {
             </p>
             <a
               href={`/holiday-party?show=${gallery.slug}`}
-              className="inline-block px-8 py-3 text-sm font-semibold uppercase tracking-wider text-white rounded transition-colors"
-              style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)" }}
+              className="inline-block px-8 py-3 font-semibold uppercase tracking-wider text-white transition-colors"
+              style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
             >
               Watch Slideshow
             </a>
@@ -285,15 +303,15 @@ export default function GalleryPage() {
           {/* Bottom bar */}
           <div className="absolute bottom-6 left-0 right-0 flex items-center justify-center gap-6 z-10">
             <span
-              className="text-sm font-medium tracking-wider"
-              style={{ color: "rgba(255,255,255,0.4)" }}
+              className="font-medium tracking-wider"
+              style={{ color: "rgba(255,255,255,0.4)", fontFamily: "var(--font-montserrat)", fontSize: "12px" }}
             >
               {lightbox + 1} / {gallery.photos.length}
             </span>
             <button
               onClick={(e) => { e.stopPropagation(); downloadPhoto(gallery.photos[lightbox]); }}
-              className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white rounded"
-              style={{ background: C.divaBlue }}
+              className="px-4 py-2 font-semibold uppercase tracking-wider text-white"
+              style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)", fontSize: "11px", borderRadius: "2px" }}
             >
               Download
             </button>
