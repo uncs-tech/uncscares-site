@@ -136,7 +136,7 @@ export default function GalleryPage() {
             className="px-6 py-3 font-semibold uppercase tracking-wider transition-colors border"
             style={{ color: "white", borderColor: C.glacierBlue, fontFamily: "var(--font-montserrat)", fontSize: "13px", borderRadius: "2px" }}
           >
-            {copied ? "Link Copied!" : "Share Gallery"}
+            {copied ? "Link Copied!" : "Share Slideshow"}
           </button>
         </div>
       </div>
