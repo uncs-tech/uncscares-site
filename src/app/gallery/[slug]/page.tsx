@@ -123,7 +123,7 @@ export default function GalleryPage() {
             className="leading-relaxed mb-4"
             style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(15px, 2vw, 18px)" }}
           >
-            A special thank you to our partners at the University of Central Florida
+            A special thank you to the University of Central Florida
             for hosting this incredible evening and to every person who gave their time,
             their resources, and their heart to make it happen.
           </p>
