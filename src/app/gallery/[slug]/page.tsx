@@ -123,8 +123,8 @@ export default function GalleryPage() {
             className="leading-relaxed mb-4"
             style={{ color: C.glacierBlue, fontFamily: "var(--font-playfair)", fontSize: "clamp(15px, 2vw, 18px)" }}
           >
-            Thank you to every person who gave their time,
-            their resources, and their heart to make it happen.
+            Thank you to everyone who joined us and to every person who gave their time,
+            their resources, and their heart to make this evening possible.
           </p>
           <p
             className="leading-relaxed"
