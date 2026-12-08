@@ -112,6 +112,15 @@ export default function GalleryPage() {
         </p>
         <div className="flex items-center justify-center gap-4 flex-wrap">
           <a
+            href="https://donate.stripe.com/cNi14ngKW6Yu9iy2ZhaEE03"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white rounded transition-colors"
+            style={{ background: "#059669", fontFamily: "var(--font-montserrat)" }}
+          >
+            There&apos;s Still Time to Donate
+          </a>
+          <a
             href={`/holiday-party?show=${gallery.slug}`}
             className="px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white rounded transition-colors"
             style={{ background: C.divaBlue, fontFamily: "var(--font-montserrat)" }}
