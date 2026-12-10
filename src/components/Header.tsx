@@ -4,22 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+/* WHY: Nav structure from Emma's Digital Brand Book (Dec 2026), page 7 mockup.
+   "Home, About, Our Impact, Event, Get Involved" + Donate Now CTA.
+   Montserrat for all nav text per brand book section 4. */
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/drives", label: "Annual Drives" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About" },
+  { href: "/drives", label: "Our Impact" },
+  { href: "/", label: "Event" },
+  { href: "/contact", label: "Get Involved" },
+  { href: "/donate", label: "Donate" },
 ];
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-[#D3DFEE]">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logo / Wordmark */}
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/images/logo/uncs-cares-color.svg"
               alt="UNCS Cares Foundation"
@@ -30,20 +34,20 @@ export default function Header() {
             />
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          {/* Desktop Nav — Montserrat, uppercase eyebrow labels per brand book */}
+          <nav className="hidden md:flex items-center gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-gray-600 hover:text-teal-700 transition-colors"
+                className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#526584] hover:text-[#101B56] transition-colors duration-200"
               >
                 {link.label}
               </Link>
             ))}
             <Link
               href="/donate"
-              className="donate-pulse inline-flex items-center px-5 py-2.5 bg-gold-500 text-white text-sm font-semibold rounded-lg hover:bg-gold-400 transition-colors"
+              className="donate-pulse inline-flex items-center px-5 py-2.5 bg-[#101B56] text-white text-[11px] font-semibold uppercase tracking-[0.15em] rounded-[2px] hover:bg-[#194BFF] transition-colors duration-200"
             >
               Donate Now
             </Link>
@@ -52,7 +56,7 @@ export default function Header() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 text-gray-600"
+            className="md:hidden p-2 text-[#526584]"
             aria-label="Toggle menu"
           >
             <svg
@@ -82,14 +86,14 @@ export default function Header() {
 
         {/* Mobile Nav */}
         {mobileOpen && (
-          <nav className="md:hidden pb-4 border-t border-gray-100 pt-4">
+          <nav className="md:hidden pb-4 border-t border-[#D3DFEE] pt-4">
             <div className="flex flex-col gap-3">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="text-base font-medium text-gray-600 hover:text-teal-700 px-2 py-1"
+                  className="text-sm font-medium uppercase tracking-[0.1em] text-[#526584] hover:text-[#101B56] px-2 py-1"
                 >
                   {link.label}
                 </Link>
@@ -97,7 +101,7 @@ export default function Header() {
               <Link
                 href="/donate"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center justify-center px-5 py-2.5 bg-gold-500 text-white font-semibold rounded-lg hover:bg-gold-400 transition-colors mt-2"
+                className="inline-flex items-center justify-center px-5 py-2.5 bg-[#101B56] text-white font-semibold uppercase tracking-[0.15em] text-sm rounded-[2px] hover:bg-[#194BFF] transition-colors duration-200 mt-2"
               >
                 Donate Now
               </Link>

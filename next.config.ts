@@ -25,10 +25,17 @@ const nextConfig: NextConfig = {
     return [
       {
         /* WHY: Flyer and campaign materials reference uncscares.org/wishlist —
-           redirect to the Amazon Gift List for the Deck the Halls campaign. */
+           redirect to the Amazon Gift List for the Deck the Shelters campaign. */
         source: "/wishlist",
         destination: "https://www.amazon.com/registries/gl/guest-view/W9V0WKG8UBBW",
         permanent: false, // WHY: temporary so we can repoint to future campaigns
+      },
+      {
+        /* WHY: Route renamed from deckthehalls to decktheshelters Dec 2026.
+           Existing links in emails, flyers, and social media still reference the old path. */
+        source: "/deckthehalls",
+        destination: "/decktheshelters",
+        permanent: true,
       },
     ];
   },

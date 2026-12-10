@@ -1,10 +1,10 @@
-/* WHY: Direct Stripe Payment Link created via API — plink_1UTA63H08e8vOI0g417MWCKi.
+/* WHY: Direct Stripe Payment Link — plink_1UTA63H08e8vOI0g417MWCKi.
    The ?amount= param pre-fills the donation amount in cents.
    submit_type=donate shows "Donate" on the Stripe page.
-   metadata[fund]=deckthehalls tracks this campaign in our webhook/Supabase. */
-const STRIPE_LINK = "https://donate.stripe.com/test_28EfZhdyK2Ie52i2ZhaEE00";
+   metadata[fund]=decktheshelters tracks this campaign in our webhook/Supabase. */
+const STRIPE_LINK = "https://donate.stripe.com/5kQ5kDgKW6Yu2Ua8jBaEE01";
 
-export default function DeckTheHallsPage() {
+export default function DeckTheSheltersPage() {
   const acceptedItems = [
     "Trees", "Ornaments", "Lights", "Garland & Wreaths",
     "Snowflake Decor", "Tree Toppers", "Stockings", "Extension Cords",

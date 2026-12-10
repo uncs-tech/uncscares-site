@@ -1,32 +1,69 @@
 @import "tailwindcss";
 
+/* WHY: Color system from Emma's UNCS Cares Digital Brand Book (Dec 2026).
+   "Luxury Winter Wonderland meets Modern Corporate Philanthropy."
+   60% white/ice blue, 30% navy, 10% accents.
+   Dark backgrounds for hero, major campaign moments and footer only. */
 :root {
-  --teal-900: #0c4a5e;
-  --teal-700: #14617f;
-  --teal-600: #1a7a9e;
-  --teal-500: #2196be;
-  --teal-100: #d4eef7;
-  --teal-50: #edf8fc;
-  --gold-500: #d4a843;
-  --gold-400: #e0be6a;
-  --warm-50: #faf8f5;
-  --warm-100: #f5f0e8;
+  --midnight-navy: #080F30;
+  --royal-navy: #101B56;
+  --diva-blue: #194BFF;
+  --glacier-blue: #A4C5E8;
+  --ice-blue: #EAF2FC;
+  --snow-white: #FAFCFF;
+  --crystal-silver: #C4CFDE;
+  --slate-blue: #526584;
+  --uncs-red: #9E0B22;
+  --background: #FAFCFF;
+  --surface: #FFFFFF;
+  --text-primary: #101B56;
+  --text-secondary: #526584;
+  --border: #D3DFEE;
+  --radius-card: 4px;
+  --radius-button: 2px;
+  --content-width: 1240px;
+  --section-spacing: clamp(56px, 8vw, 112px);
+
+  /* WHY: Legacy teal/gold tokens kept temporarily so existing pages
+     don't break while we migrate them to the new palette. */
+  --teal-900: #080F30;
+  --teal-700: #101B56;
+  --teal-600: #194BFF;
+  --teal-500: #A4C5E8;
+  --teal-100: #EAF2FC;
+  --teal-50: #FAFCFF;
+  --gold-500: #101B56;
+  --gold-400: #194BFF;
+  --warm-50: #FAFCFF;
+  --warm-100: #EAF2FC;
 }
 
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #1a1a1a;
-  --color-teal-900: var(--teal-900);
-  --color-teal-700: var(--teal-700);
-  --color-teal-600: var(--teal-600);
-  --color-teal-500: var(--teal-500);
-  --color-teal-100: var(--teal-100);
-  --color-teal-50: var(--teal-50);
-  --color-gold-500: var(--gold-500);
-  --color-gold-400: var(--gold-400);
-  --color-warm-50: var(--warm-50);
-  --color-warm-100: var(--warm-100);
-  --font-sans: var(--font-inter);
+  --color-background: var(--background);
+  --color-foreground: var(--text-primary);
+  --color-midnight-navy: var(--midnight-navy);
+  --color-royal-navy: var(--royal-navy);
+  --color-diva-blue: var(--diva-blue);
+  --color-glacier-blue: var(--glacier-blue);
+  --color-ice-blue: var(--ice-blue);
+  --color-snow-white: var(--snow-white);
+  --color-crystal-silver: var(--crystal-silver);
+  --color-slate-blue: var(--slate-blue);
+  --color-uncs-red: var(--uncs-red);
+  --color-border: var(--border);
+  /* WHY: Legacy aliases so existing Tailwind classes (bg-teal-900, etc.)
+     resolve to the new navy palette instead of breaking. */
+  --color-teal-900: var(--midnight-navy);
+  --color-teal-700: var(--royal-navy);
+  --color-teal-600: var(--diva-blue);
+  --color-teal-500: var(--glacier-blue);
+  --color-teal-100: var(--ice-blue);
+  --color-teal-50: var(--snow-white);
+  --color-gold-500: var(--royal-navy);
+  --color-gold-400: var(--diva-blue);
+  --color-warm-50: var(--snow-white);
+  --color-warm-100: var(--ice-blue);
+  --font-sans: var(--font-montserrat), var(--font-inter);
 }
 
 body {
@@ -40,10 +77,10 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Donation button pulse animation */
+/* WHY: Pulse uses royal navy instead of old gold to match brand book. */
 @keyframes gentle-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 168, 67, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(212, 168, 67, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 27, 86, 0.3); }
+  50% { box-shadow: 0 0 0 8px rgba(16, 27, 86, 0); }
 }
 
 .donate-pulse {
